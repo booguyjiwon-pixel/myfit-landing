@@ -1,0 +1,341 @@
+/* 섹션 1(첫 화면) · 2(제품 2종) · 5(체험단 안내) 전용 스타일 — builder-A
+   토큰·공통 컴포넌트는 base.css. 토큰이 없을 때를 대비해 명세 값을 대체값으로 둔다. */
+
+/* ---------- 공통: 신청 버튼 묶음 ---------- */
+.apply {
+  margin-top: 32px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+/* 버튼 폭·안내 모양·효과·마감 배지 색은 base.css(.btn, .apply-notice, [data-status]) 담당 */
+
+/* ---------- 섹션 1: 첫 화면 ---------- */
+.hero {
+  background: var(--cream, #F6F0E8);
+  padding-top: 40px;
+}
+.hero__inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.hero__text {
+  min-width: 0;
+}
+.hero__brand {
+  margin: 0 0 24px;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.6;
+  color: var(--rose-700, #84564C);
+}
+.hero__title {
+  margin: 0;
+  font-size: 36px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.hero__subtitle {
+  margin: 16px 0 0;
+  font-size: 19px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+.hero__lead {
+  margin: 16px 0 0;
+  max-width: 560px;
+  font-size: 16px;
+  line-height: 1.7;
+  color: var(--brown-muted, #6E5A52);
+}
+.hero__countdown {
+  margin-top: 32px;
+}
+/* 상태(당일·마감) 표시는 base.css의 [data-status] 규칙 + main.js가 일 상자에 hidden */
+.hero__deadline {
+  margin: 12px 0 0;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.6;
+  color: var(--brown-muted, #6E5A52);
+}
+.hero__media {
+  margin-top: 32px;
+  min-width: 0;
+}
+.hero__img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  object-position: 50% 60%;
+  border-radius: var(--radius-lg, 24px);
+}
+
+/* ---------- 섹션 2: 제품 2종 ---------- */
+.products__head {
+  text-align: left;
+  margin-bottom: 32px;
+}
+.products__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+}
+.product-card {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+  min-width: 0;
+}
+.product-card__meta,
+.guide-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+.product-card__meta {
+  padding: 20px;
+}
+.product-card__meta p,
+.guide-card__meta p {
+  margin: 0;
+}
+.product-card__img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  object-position: 50% 50%;
+}
+.product-card__body {
+  padding: 20px;
+  flex: 1;
+}
+.product-card__title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.45;
+}
+.product-card__desc {
+  margin: 8px 0 0;
+  font-size: 16px;
+  line-height: 1.7;
+  color: var(--brown-muted, #6E5A52);
+}
+
+/* ---------- 섹션 5: 체험단 안내 ---------- */
+.guide {
+  background: var(--cream, #F6F0E8);
+}
+.guide__title {
+  margin-bottom: 32px;
+}
+.guide-card {
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 20px;
+}
+.guide-info {
+  margin: 24px 0 0;
+}
+.guide-info__row {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line, #E6DCD4);
+}
+.guide-info dt {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.6;
+  color: var(--brown-muted, #6E5A52);
+}
+.guide-info dd {
+  margin: 2px 0 0;
+  font-size: 16px;
+  line-height: 1.7;
+}
+.guide-info dd.is-tbd {
+  color: var(--brown-muted, #6E5A52);
+}
+
+.guide-steps__title {
+  margin: 40px 0 16px;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.45;
+}
+.guide-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.guide-steps__item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.6;
+}
+/* 원 사이 세로선 (장식) */
+.guide-steps__item:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: 17px;
+  top: 36px;
+  width: 2px;
+  height: 16px;
+  background: var(--rose, #C8968B);
+}
+.guide-steps__num {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 2px solid var(--rose, #C8968B);
+  border-radius: 50%;
+  background: var(--surface, #FFFCF8);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--brown, #5A463F);
+}
+.guide .apply {
+  margin-top: 40px;
+}
+
+/* ---------- 중간 (≥ 640px) ---------- */
+@media (min-width: 640px) {
+  .apply--start {
+    align-items: flex-start;
+  }
+  .apply--center {
+    align-items: center;
+  }
+  .products__head {
+    text-align: center;
+  }
+  .products__head .section__lead {
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .products__list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .guide__title {
+    text-align: center;
+  }
+  .guide-card {
+    padding: 32px;
+  }
+  .guide-info__row {
+    display: grid;
+    grid-template-columns: 160px minmax(0, 1fr);
+    gap: 16px;
+    align-items: baseline;
+  }
+  .guide-info dd {
+    margin: 0;
+  }
+  .guide-steps {
+    flex-direction: row;
+    gap: 0;
+  }
+  .guide-steps__item {
+    flex: 1 1 0;
+    min-width: 0;
+    flex-direction: column;
+    text-align: center;
+    gap: 8px;
+  }
+  .guide-steps__num {
+    width: 40px;
+    height: 40px;
+    position: relative;
+    z-index: 1;
+  }
+  /* 원 사이 가로선 */
+  .guide-steps__item:not(:last-child)::after {
+    left: calc(50% + 20px);
+    top: 19px;
+    width: calc(100% - 40px);
+    height: 2px;
+  }
+}
+
+/* ---------- 데스크톱 (≥ 960px) ---------- */
+@media (min-width: 960px) {
+  .hero {
+    padding-top: 64px;
+  }
+  .hero__inner {
+    grid-template-columns: 7fr 5fr;
+    gap: 24px;
+    align-items: center;
+  }
+  .hero__brand {
+    margin-bottom: 32px;
+    font-size: 15px;
+  }
+  .hero__title {
+    font-size: 56px;
+  }
+  .hero__subtitle {
+    font-size: 24px;
+  }
+  .hero__lead {
+    font-size: 18px;
+  }
+  .hero__deadline {
+    font-size: 15px;
+  }
+  .hero__media {
+    margin-top: 0;
+  }
+  .hero__img {
+    aspect-ratio: 4 / 5;
+    max-height: 640px;
+    object-position: 50% 55%;
+    border-radius: var(--radius-xl, 32px);
+  }
+  .products__head {
+    margin-bottom: 48px;
+  }
+  .product-card__meta {
+    padding: 20px 32px;
+  }
+  .product-card__body {
+    padding: 32px;
+  }
+  .product-card__title {
+    font-size: 22px;
+  }
+  .product-card__desc,
+  .guide-info dd {
+    font-size: 18px;
+  }
+  .guide__title {
+    margin-bottom: 48px;
+  }
+  .guide-card {
+    padding: 48px;
+  }
+  .guide-info dt,
+  .guide-steps__item {
+    font-size: 15px;
+  }
+  .guide-steps__title {
+    font-size: 22px;
+  }
+}

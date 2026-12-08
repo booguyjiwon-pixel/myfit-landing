@@ -1,0 +1,484 @@
+/* base.css — 토큰, 리셋, 공통 컴포넌트 (docs/design-spec.md 1~3, 5, 6장)
+   모바일 먼저 작성: 기본 = 모바일, 640px = 중간, 960px = 데스크톱, 359px 이하 = 카운트 2x2 */
+
+/* ---------- 1. 토큰 ---------- */
+:root {
+  /* 색 */
+  --cream: #F6F0E8;
+  --rose: #C8968B;          /* 장식 전용: 글자·버튼 배경 금지 */
+  --brown: #5A463F;
+  --surface: #FFFCF8;
+  --rose-100: #F0E0DA;
+  --rose-600: #9A665B;
+  --rose-700: #84564C;
+  --brown-muted: #6E5A52;
+  --line: #E6DCD4;
+  --white: #FFFFFF;
+
+  /* 글꼴 */
+  --font-sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont,
+    "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+
+  /* 글자 크기 (모바일 값 → 데스크톱 값, 640~959px는 clamp로 이어짐) */
+  --fs-display: clamp(36px, 5.6vw, 56px);
+  --fs-h2: clamp(26px, 3.6vw, 36px);
+  --fs-subtitle: clamp(19px, 2.4vw, 24px);
+  --fs-h3: clamp(18px, 2.2vw, 22px);
+  --fs-body: clamp(16px, 1.8vw, 18px);
+  --fs-small: clamp(14px, 1.5vw, 15px);
+  --fs-button: clamp(17px, 1.8vw, 18px);
+  --fs-count-num: clamp(32px, 5.6vw, 56px);
+  --fs-count-unit: clamp(13px, 1.5vw, 15px);
+  --fs-badge: clamp(14px, 1.5vw, 15px);
+  --fs-count-small: clamp(14px, 1.5vw, 15px);
+  --fs-footer: 14px;
+
+  /* 간격 (4px 기준) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --space-9: 96px;
+
+  /* 레이아웃 (모바일 값, 아래 미디어쿼리에서 바꿈) */
+  --section-pad-y: var(--space-8);   /* 64 → 96 */
+  --gutter-x: 20px;                  /* 20 → 32 */
+  --grid-gap: var(--space-4);        /* 16 → 24 */
+  --card-pad: 20px;                  /* 20 → 32 */
+  --head-gap: var(--space-2);        /* 제목 → 보조 문구 8 → 12 */
+  --head-to-body: var(--space-6);    /* 머리말 → 본문 32 → 48 */
+  --max-w: 1120px;
+  --max-w-text: 720px;
+  --max-w-info: 880px;
+
+  /* 모서리 */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 24px;
+  --radius-xl: 32px;
+  --radius-pill: 999px;
+
+  /* 그림자 */
+  --shadow-sm: 0 2px 8px rgba(90, 70, 63, 0.08);
+  --shadow-md: 0 8px 24px rgba(90, 70, 63, 0.10);
+  --shadow-btn: 0 4px 12px rgba(132, 86, 76, 0.25);
+
+  /* 포커스 */
+  --focus-ring: 3px solid var(--rose-700);
+}
+
+@media (min-width: 960px) {
+  :root {
+    --section-pad-y: var(--space-9);
+    --gutter-x: 32px;
+    --grid-gap: var(--space-5);
+    --card-pad: 32px;
+    --head-gap: var(--space-3);
+    --head-to-body: var(--space-7);
+  }
+}
+
+/* ---------- 2. 리셋 ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body,
+h1, h2, h3, h4, h5, h6,
+p, ol, ul, li, dl, dt, dd,
+figure, blockquote {
+  margin: 0;
+}
+
+ol,
+ul {
+  padding: 0;
+  list-style: none;
+}
+
+body {
+  min-height: 100vh;
+  background: var(--cream);
+  color: var(--brown);
+  font-family: var(--font-sans);
+  font-size: var(--fs-body);
+  font-weight: 400;
+  line-height: 1.7;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  -webkit-font-smoothing: antialiased;
+}
+
+img,
+svg,
+picture,
+video {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+a {
+  color: var(--rose-700);
+}
+
+:focus {
+  outline: none;
+}
+
+:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 3px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* ---------- 3. 레이아웃 공통 ---------- */
+.container {
+  width: 100%;
+  max-width: calc(var(--max-w) + var(--gutter-x) * 2);
+  margin-inline: auto;
+  padding-inline: var(--gutter-x);
+}
+
+.section {
+  padding-block: var(--section-pad-y);
+  background: var(--cream);
+}
+
+.section--surface {
+  background: var(--surface);
+}
+
+.section__title {
+  font-size: var(--fs-h2);
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--brown);
+}
+
+.section__lead {
+  max-width: var(--max-w-text);
+  margin-top: var(--head-gap);
+  font-size: var(--fs-subtitle);
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--brown-muted);
+}
+
+/* ---------- 4. 버튼 ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: 52px;
+  padding: 0 40px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-button);
+  font-weight: 700;
+  line-height: 1;
+  text-align: center;
+  cursor: pointer;
+  transition: background-color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (min-width: 640px) {
+  .btn {
+    width: auto;
+    min-width: 240px;
+    min-height: 56px;
+  }
+}
+
+.btn--primary {
+  background: var(--rose-600);
+  color: var(--white);
+  box-shadow: var(--shadow-btn);
+}
+
+.btn--primary:hover {
+  background: var(--rose-700);
+}
+
+.btn--primary:active {
+  background: var(--rose-700);
+  box-shadow: none;
+  transform: translateY(1px);
+}
+
+.btn:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 3px;
+}
+
+/* 비활성(모집 마감) — 마우스 올림·누름 효과 없음 */
+.btn:disabled,
+.btn:disabled:hover,
+.btn:disabled:active {
+  background: var(--line);
+  color: var(--brown-muted);
+  box-shadow: none;
+  transform: none;
+  cursor: not-allowed;
+}
+
+/* ---------- 5. D-○ 배지 ---------- */
+.badge-dday {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 6px 14px;
+  border-radius: var(--radius-pill);
+  background: var(--rose-600);
+  color: var(--white);
+  font-size: var(--fs-badge);
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 마감 상태: main.js가 [data-status="closed"] 또는 .is-closed를 붙임 */
+.badge-dday.is-closed,
+[data-status="closed"] .badge-dday {
+  background: var(--line);
+  color: var(--brown-muted);
+}
+
+/* ---------- 6. 큰 카운트다운 ---------- */
+.countdown {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-2);
+  width: 100%;
+  max-width: calc(112px * 4 + var(--space-4) * 3);
+  margin-top: var(--space-3);
+}
+
+/* 당일: 일 상자 숨김 → 3칸 */
+.countdown.is-today,
+[data-status="today"] .countdown {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  max-width: calc(112px * 3 + var(--space-4) * 2);
+}
+
+.countdown__box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  min-width: 0;
+  height: 88px;
+  background: var(--surface);
+  border: 1px solid var(--rose);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+
+.countdown__num {
+  display: block;
+  font-size: var(--fs-count-num);
+  font-weight: 700;
+  line-height: 1;
+  color: var(--brown);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.countdown__unit {
+  display: block;
+  font-size: var(--fs-count-unit);
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--brown-muted);
+}
+
+/* 마감: 테두리 line, 숫자 brown-muted */
+.countdown.is-closed .countdown__box,
+[data-status="closed"] .countdown__box {
+  border-color: var(--line);
+}
+
+.countdown.is-closed .countdown__num,
+[data-status="closed"] .countdown__num {
+  color: var(--brown-muted);
+}
+
+@media (min-width: 960px) {
+  .countdown {
+    grid-template-columns: repeat(4, 112px);
+    gap: var(--space-4);
+  }
+
+  .countdown.is-today,
+  [data-status="today"] .countdown {
+    grid-template-columns: repeat(3, 112px);
+  }
+
+  .countdown__box {
+    height: 120px;
+  }
+}
+
+/* 360px 미만: 2x2 */
+@media (max-width: 359px) {
+  .countdown {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* 숫자 넘김 효과 (main.js가 .is-flip을 붙였다 뗌, 300ms) */
+@keyframes countdown-flip {
+  from {
+    opacity: 0;
+    transform: translateY(-40%);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.countdown__num.is-flip {
+  animation: countdown-flip 300ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* ---------- 7. 작은 카운트 ---------- */
+.count-small {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  font-size: var(--fs-count-small);
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--brown);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- 8. 카드 ---------- */
+.card {
+  min-width: 0;
+  background: var(--surface);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  overflow: hidden;
+}
+
+/* ---------- 9. 준비 중 안내 (인라인) ---------- */
+.apply-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  max-width: 100%;
+  margin-top: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--rose-100);
+  color: var(--brown);
+  font-size: var(--fs-small);
+  font-weight: 500;
+  line-height: 1.6;
+  animation: apply-notice-in 200ms ease-out;
+}
+
+/* 원 안 i 아이콘 (18px, rose-700) — 마크업에 아이콘이 없어도 표시됨 */
+.apply-notice::before {
+  content: "i";
+  flex: 0 0 18px;
+  width: 18px;
+  height: 18px;
+  margin-top: 0.15em;
+  border: 2px solid var(--rose-700);
+  border-radius: 50%;
+  color: var(--rose-700);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 14px;
+  text-align: center;
+}
+
+.apply-notice:empty {
+  display: none;
+}
+
+@keyframes apply-notice-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* ---------- 10. 칩 ---------- */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--rose-100);
+  color: var(--brown);
+  font-size: var(--fs-small);
+  font-weight: 500;
+  line-height: 1.6;
+}
+
+/* ---------- 11. 화면 읽기 전용 ---------- */
+.visually-hidden {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  clip-path: inset(50%) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+/* ---------- 12. 움직임 줄이기 ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .countdown__num.is-flip {
+    animation: none;
+  }
+
+  .apply-notice {
+    animation: none;
+  }
+
+  /* 버튼: 색 전환만 남기고 누름 이동 없음 */
+  .btn {
+    transition: background-color 150ms ease;
+  }
+
+  .btn--primary:active {
+    transform: none;
+  }
+}

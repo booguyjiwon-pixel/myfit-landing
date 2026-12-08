@@ -1,0 +1,131 @@
+/* tokens.css — 마이핏AI 체험단 랜딩페이지 디자인 토큰
+   화면(site/)에 실제로 쓰인 값만 담는다. 설명: docs/design-system.md
+   아직 index.html에 연결하지 않았다(화면 파일은 그대로).
+   기본 = 모바일, 960px 이상 = 데스크톱. */
+
+:root {
+  /* ---------- 색상: 브랜드 ---------- */
+  --color-brand: #C8968B;          /* 장식 전용: 글자·버튼 배경 금지 */
+  --color-brand-soft: #F0E0DA;
+  --color-action: #9A665B;
+  --color-action-hover: #84564C;
+  --color-accent-text: #84564C;
+  --color-focus: #84564C;
+
+  /* ---------- 색상: 배경 ---------- */
+  --color-bg: #F6F0E8;
+  --color-bg-surface: #FFFCF8;
+  --color-bg-inverse: #5A463F;
+
+  /* ---------- 색상: 글자 ---------- */
+  --color-text: #5A463F;
+  --color-text-muted: #6E5A52;
+  --color-text-on-action: #FFFFFF;
+  --color-text-inverse: #F6F0E8;
+
+  /* ---------- 색상: 선 ---------- */
+  --color-line: #E6DCD4;
+  --color-line-accent: #C8968B;
+
+  /* ---------- 색상: 상태(마감·비활성) ---------- */
+  --color-disabled-bg: #E6DCD4;
+  --color-disabled-text: #6E5A52;
+  --color-closed-line: #E6DCD4;
+
+  /* ---------- 글꼴 ---------- */
+  --font-family-base: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont,
+    "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-bold: 700;
+
+  /* 제목 */
+  --font-size-hero-title: 36px;
+  --font-size-section-title: clamp(26px, 3.6vw, 36px);
+  --font-size-hero-subtitle: 19px;
+  --font-size-section-lead: clamp(19px, 2.4vw, 24px);
+  --font-size-item-title: 18px;
+  --font-size-quote-mark: 24px;
+
+  /* 본문 */
+  --font-size-body: clamp(16px, 1.8vw, 18px);
+  --font-size-content: 16px;
+  --font-size-button: clamp(17px, 1.8vw, 18px);
+
+  /* 작은 글씨 */
+  --font-size-small: clamp(14px, 1.5vw, 15px);   /* 안내·칩 */
+  --font-size-label: 14px;                       /* 브랜드명·마감일·항목명·단계명 */
+  --font-size-badge: clamp(14px, 1.5vw, 15px);
+  --font-size-count-small: clamp(14px, 1.5vw, 15px);
+  --font-size-footer: 14px;
+  --font-size-icon-mark: 11px;                   /* 안내의 i 아이콘 */
+
+  /* 카운트다운 */
+  --font-size-count-num: clamp(32px, 5.6vw, 56px);
+  --font-size-count-unit: clamp(13px, 1.5vw, 15px);
+
+  /* 줄 간격 */
+  --line-height-single: 1;
+  --line-height-unit: 1.2;
+  --line-height-display: 1.25;
+  --line-height-title: 1.35;
+  --line-height-count-small: 1.4;
+  --line-height-item-title: 1.45;
+  --line-height-subtitle: 1.5;
+  --line-height-small: 1.6;
+  --line-height-body: 1.7;
+
+  /* ---------- 간격 (4px 단계) ---------- */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --space-9: 96px;
+
+  /* 간격 (역할) */
+  --space-section-y: 64px;
+  --space-page-x: 20px;
+  --space-heading-gap: 8px;
+  --space-card: 20px;
+  --space-apply-top: 32px;
+  --space-footer-y: 40px;
+
+  /* 폭 */
+  --width-content: 1120px;
+  --width-text: 720px;
+  --width-info-card: 880px;
+
+  /* ---------- 모서리 ---------- */
+  --radius-chip: 8px;
+  --radius-box: 12px;
+  --radius-card: 24px;
+  --radius-image: 24px;
+  --radius-pill: 999px;
+  --radius-circle: 50%;
+
+  /* ---------- 그림자 ---------- */
+  --shadow-subtle: 0 2px 8px rgba(90, 70, 63, 0.08);
+  --shadow-card: 0 8px 24px rgba(90, 70, 63, 0.10);
+  --shadow-button: 0 4px 12px rgba(132, 86, 76, 0.25);
+}
+
+@media (min-width: 960px) {
+  :root {
+    --font-size-hero-title: 56px;
+    --font-size-hero-subtitle: 24px;
+    --font-size-item-title: 22px;
+    --font-size-content: 18px;
+    --font-size-label: 15px;
+
+    --space-section-y: 96px;
+    --space-page-x: 32px;
+    --space-heading-gap: 12px;
+
+    --radius-image: 32px;
+  }
+}

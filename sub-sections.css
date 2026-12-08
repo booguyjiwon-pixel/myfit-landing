@@ -1,0 +1,413 @@
+/* sub-sections.css — 섹션 3(고민), 4(추천 방식), 6(FAQ), 7(꼬리말) 전용 스타일
+   공통 토큰·클래스(.container .section .section--surface .section__title .card .chip)는 base.css가 정의한다.
+   토큰이 없을 때를 대비해 var()에 명세 값을 대체값으로 적는다.
+   기본 = 모바일(390px), 640px = 중간, 960px = 데스크톱. */
+
+/* ---------- 섹션 3: 이런 고민 있으세요 ---------- */
+
+.worry__body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5, 24px);
+  margin-top: var(--space-6, 32px);
+}
+
+.worry__media {
+  display: block;
+  width: 100%;
+  max-width: 320px; /* 최대 높이 240px × 4:3 */
+  margin: 0 auto;
+}
+
+.worry__img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  object-position: 50% 50%;
+  border-radius: var(--radius-lg, 24px);
+}
+
+.worry__list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3, 12px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.worry__card {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3, 12px);
+  margin: 0;
+  padding: 20px;
+  background: var(--surface, #FFFCF8);
+  border-radius: var(--radius-lg, 24px);
+  border-left: 4px solid var(--rose, #C8968B);
+  box-shadow: var(--shadow-sm, 0 2px 8px rgba(90, 70, 63, 0.08));
+}
+
+.worry__quote {
+  flex: 0 0 auto;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--rose, #C8968B); /* 장식 전용 */
+  padding-top: 2px;
+}
+
+.worry__text {
+  margin: 0;
+  min-width: 0;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.7;
+  color: var(--brown, #5A463F);
+}
+
+@media (min-width: 960px) {
+  .worry__body {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    align-items: start;
+    gap: var(--space-5, 24px);
+    margin-top: var(--space-7, 48px);
+  }
+
+  .worry__media {
+    max-width: none;
+    margin: 0;
+  }
+
+  .worry__img {
+    border-radius: var(--radius-xl, 32px);
+  }
+
+  .worry__list {
+    gap: var(--space-4, 16px);
+  }
+
+  .worry__card {
+    padding: 24px 28px;
+  }
+
+  .worry__text {
+    font-size: 18px;
+  }
+}
+
+/* ---------- 섹션 4: 내 몸에 맞는 제품은 이렇게 정해요 ---------- */
+
+.how__steps {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  margin: var(--space-6, 32px) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.how__step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  min-width: 0;
+}
+
+/* 단계 사이 화살표(장식). 모바일: 아래쪽 화살표 20px, 위아래 8px */
+.how__step:not(:last-child)::after {
+  content: "";
+  display: block;
+  width: 20px;
+  height: 20px;
+  margin: 8px auto;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23C8968B' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4v16M6 14l6 6 6-6'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+.how__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--rose-100, #F0E0DA);
+  color: var(--rose-700, #84564C);
+}
+
+.how__svg {
+  display: block;
+  width: 30px;
+  height: 30px;
+}
+
+.how__label {
+  margin: var(--space-4, 16px) 0 0;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.6;
+  color: var(--rose-700, #84564C);
+}
+
+.how__name {
+  margin: var(--space-1, 4px) 0 0;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.45;
+  color: var(--brown, #5A463F);
+}
+
+.how__chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2, 8px);
+  margin: var(--space-3, 12px) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* .chip 공통 스타일은 base.css. 목록 안에서 쓰므로 여백만 맞춘다. */
+.how__chips .chip {
+  margin: 0;
+}
+
+.how__note {
+  margin: var(--space-6, 32px) auto 0;
+  max-width: 720px;
+  text-align: center;
+  font-size: 16px;
+  line-height: 1.7;
+  color: var(--brown-muted, #6E5A52);
+}
+
+@media (min-width: 960px) {
+  .how__title {
+    text-align: center;
+  }
+
+  .how__steps {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-5, 24px);
+    margin-top: var(--space-7, 48px);
+  }
+
+  .how__step {
+    position: relative;
+  }
+
+  /* 데스크톱: 오른쪽 화살표 24px, 칸 사이 간격 가운데에 둔다(화면 밖으로 나가지 않음) */
+  .how__step:not(:last-child)::after {
+    position: absolute;
+    top: 28px; /* 아이콘 원(80px) 세로 가운데 */
+    right: -24px;
+    width: 24px;
+    height: 24px;
+    margin: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23C8968B' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12h16M14 6l6 6-6 6'/%3E%3C/svg%3E");
+  }
+
+  .how__icon {
+    width: 80px;
+    height: 80px;
+  }
+
+  .how__svg {
+    width: 36px;
+    height: 36px;
+  }
+
+  .how__label {
+    font-size: 15px;
+  }
+
+  .how__name {
+    font-size: 22px;
+  }
+
+  .how__note {
+    margin-top: var(--space-7, 48px);
+    font-size: 18px;
+  }
+}
+
+/* ---------- 섹션 6: 자주 묻는 질문 (<details>/<summary>, JS 없음) ---------- */
+
+.faq__inner {
+  max-width: 720px; /* 글이 긴 블록 최대 폭. .container 좌우 여백은 그대로 */
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.faq__list {
+  margin-top: var(--space-6, 32px);
+  border-bottom: 1px solid var(--line, #E6DCD4);
+}
+
+.faq__item {
+  border-top: 1px solid var(--line, #E6DCD4);
+}
+
+.faq__q {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3, 12px);
+  min-height: 56px;
+  padding: 20px 4px;
+  cursor: pointer;
+  list-style: none; /* 기본 삼각형 숨김 */
+  color: var(--brown, #5A463F);
+}
+
+.faq__q::-webkit-details-marker {
+  display: none;
+}
+
+.faq__q:focus-visible {
+  outline: 3px solid var(--rose-700, #84564C);
+  outline-offset: 3px;
+  border-radius: var(--radius-sm, 8px);
+}
+
+.faq__mark {
+  flex: 0 0 auto;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.45;
+  color: var(--rose-700, #84564C);
+}
+
+.faq__q-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+/* +/− 아이콘 (20px, rose-700) — 두 막대로 그리고 열리면 세로 막대를 돌려 숨긴다 */
+.faq__icon {
+  position: relative;
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
+}
+
+.faq__icon::before,
+.faq__icon::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 16px;
+  height: 2px;
+  margin: -1px 0 0 -8px;
+  border-radius: 1px;
+  background: var(--rose-700, #84564C);
+  transition: transform 250ms ease, opacity 250ms ease;
+}
+
+.faq__icon::after {
+  transform: rotate(90deg);
+}
+
+.faq__item[open] .faq__icon::after {
+  transform: rotate(180deg);
+  opacity: 0;
+}
+
+.faq__a {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3, 12px);
+  padding: 0 4px 24px 28px;
+}
+
+.faq__mark--a {
+  font-size: 16px;
+  line-height: 1.7;
+}
+
+.faq__a-text {
+  margin: 0;
+  min-width: 0;
+  font-size: 16px;
+  line-height: 1.7;
+  color: var(--brown, #5A463F);
+}
+
+.faq__a-text--pending {
+  color: var(--brown-muted, #6E5A52);
+}
+
+/* 높이 전환 250ms: 지원 브라우저에서만(지원 안 하면 즉시 열고 닫힘) */
+@supports (interpolate-size: allow-keywords) {
+  .faq__item {
+    interpolate-size: allow-keywords;
+  }
+
+  .faq__item::details-content {
+    height: 0;
+    overflow: hidden;
+    transition: height 250ms ease, content-visibility 250ms allow-discrete;
+  }
+
+  .faq__item[open]::details-content {
+    height: auto;
+  }
+}
+
+@media (min-width: 960px) {
+  .faq__title {
+    text-align: center;
+  }
+
+  .faq__list {
+    margin-top: var(--space-7, 48px);
+  }
+
+  .faq__q {
+    min-height: 64px;
+  }
+
+  .faq__mark,
+  .faq__q-text {
+    font-size: 22px;
+  }
+
+  .faq__mark--a,
+  .faq__a-text {
+    font-size: 18px;
+  }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .faq__icon::before,
+  .faq__icon::after {
+    transition: none;
+  }
+
+  .faq__item::details-content {
+    transition: none;
+  }
+}
+
+/* ---------- 섹션 7: 꼬리말 ---------- */
+
+.site-footer {
+  padding: 40px 0;
+  background: var(--brown, #5A463F);
+  color: var(--cream, #F6F0E8);
+  text-align: center;
+}
+
+.site-footer__text {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.6;
+}
