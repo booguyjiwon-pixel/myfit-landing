@@ -8,3 +8,5 @@
 | 4 | PRD 승인 (v3 기대 별점 남기기 장) | 2026-12-08 15:05 | "PRD 승인" | `docs/prd.md` v3 장 (상태: 승인 대기 → 승인) |
 | 5 | Production 배포 승인 (v3 기대 별점 남기기) | 2026-12-08 15:22 | "Production 배포 승인" | 검토 통과(라운드 3) 커밋 057b66898aecd42448b7218d628528a0608e48d6 (preview) → main 반영 |
 | 6 | PRD 승인 (v4 체험단 신청 폼 장) | 2026-12-09 10:49 | "prd 승인" | `docs/prd.md` v4 장 (상태: 승인 대기 → 승인) |
+| 7 | Production 배포 승인 (v4 체험단 신청 폼) | 2026-12-09 11:14 | "배포해줘" | booguyjiwon-pixel/myfit-landing 커밋 32ceb4e → main |
+| 8 | PRD 승인 (v5 기대 별점 Supabase 저장 장) | 2026-12-09 11:37 | "PRD 승인" | `docs/prd.md` v5 장 (상태: 승인 대기 → 승인) |

@@ -145,3 +145,17 @@ pad2(n) -> '08'
 
 - 바꾸지 않는 파일(해시 확인 대상): `site/js/countdown.js`, `quiz.js`, `quiz-rules.js`, `rating-rules.js`, `rating-store.js`, `rating.js`, `site/css/*.css`(기존 7개), `site/images/*`, `tests/quiz-rules.test.js`, `tests/rating-*.test.js`, `package.json`, `vitest.config.js`, `.htmlvalidate.json`
 - 테스트 실행: 팀장이 Vitest 호환 실행기(node:test 기반)로 게이트에서 실행한다.
+
+---
+
+# v5 — 기대 별점 Supabase 저장 파일 담당표 (STAGE 3, 2026-12-09)
+
+읽기는 자유, 쓰기는 소유자만. 아래 3개 외 site/·tests/ 파일은 모두 변경 금지(sha256 확인).
+
+| 담당 | 파일 | 메모 |
+|---|---|---|
+| builder-A (저장·테스트, 유일) | `site/js/rating-store.js` | PRD V5-E. 공개 함수 3개 이름·반환 모양 유지, `createRatingStore(getStorage, getClient)` |
+| builder-A | `tests/rating-store.test.js` | PRD V5-D. 사례 6~8 원문 제목, 대체 표대로 보조 정리. 기대 결과 수정 금지 |
+| builder-B (화면) | `site/js/rating.js` | PRD V5-F. 평균 자리 관련 줄만. 구조·클래스·다른 문구 그대로 |
+
+STAGE 2 디자인: 새 화면 요소·스타일 없음(기존 `.rating__avg` 그대로 사용) → design-spec 변경 없음.

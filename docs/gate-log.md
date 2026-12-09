@@ -198,3 +198,31 @@ cc5fc9aae12c  site/quiz.html
 634721d042f4  site/js/application.js
 91d6e948e2f7  site/js/supabase-config.js
 a4399ca49b42  site/css/application.css
+
+## v4 검토 전후 코드 불변 확인 (2026-12-09 11:09 KST)
+- 검토 직전 site/ 코드 21개 파일 sha256 → 검토 직후 `sha256sum -c` 전부 일치. reviewer는 코드를 바꾸지 않음.
+
+---
+
+# v5 기대 별점 Supabase 저장 — 자동 게이트 (2026-12-09 11:39 KST)
+
+실행 환경: 작업 공간 사본. 테스트는 v4와 같은 Vitest 호환 실행기(node:test + shim).
+
+| 검사 | 결과 | 내용 |
+|---|---|---|
+| 테스트 | 통과 | 전체 **87/87** (v5 전 76). **별점 규칙 5/5**(사례 1~5, 파일 무변경), **별점 저장 3/3**(사례 6~8, 가짜 Supabase). 퀴즈·신청 사례 계속 통과 |
+| 린트 JS (ESLint 10) | 통과 | site/js 전체 error 0 |
+| 린트 HTML | 해당 없음 | HTML 변경 없음 |
+| 파일 검사 | 통과 | 바뀐 코드 파일은 rating-store.js·rating.js·tests/rating-store.test.js 3개뿐(file-ownership v5와 일치). 나머지 site/·tests/ 30개 sha256 동일 |
+| rating.js 변경 범위 | 통과 | +23/−2줄: 고정 문구 상수 삭제, 평균 칸 빈 채로 생성, summaryText·loadSummary 추가, 호출 2곳(첫 그림·저장 성공) |
+| 키 검사 | 통과 | site/·tests/에 JWT·sb_secret_·service_role 0건 |
+| 저장 파일 검사 | 통과 | rating-store.js·rating.js에 from( · .select( · insert( · update( · delete( · upsert( · console. · document.cookie 0건. rpc는 `c.rpc(name, args)` 한 곳, 이름은 상수 submit_rating·get_rating_summary 두 개뿐 |
+| 금지 표현 | 통과 | 화면 문구 0건(rating.js 177행 주석의 '효과'는 v3부터 있던 애니메이션 주석, 화면에 안 보임) |
+| 기대 결과 무변경 | 통과 | 사례 6~8 제목·검사가 PRD V5-D와 일치(팀장 대조), 대체 표대로만 정리 |
+
+builder 메모(PRD 밖 해석, 검토에서 확인): participant_count가 숫자 문자열이면 정수로 받음 / 서버 저장 성공 후 브라우저 기록만 실패하면 ok:true / 15초 초과 경로는 자동 테스트 없음(코드 검토만).
+
+검토 직전 코드 해시(sha256 앞 12자):
+08712b411919  site/js/rating-store.js
+46c5c18f76a1  site/js/rating.js
+c81000ab89ae  tests/rating-store.test.js

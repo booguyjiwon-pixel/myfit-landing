@@ -1017,3 +1017,329 @@
 ## 질문 목록 (v4)
 
 없음. 사용자 지시에 따라 질문하지 않고 V4-L의 가정으로 진행한다. PRD 승인 때 C5(제품 필수 아님·기본 '아직 모르겠어요')와 보관 기간을 함께 확인해 주세요.
+
+
+---
+
+# 추가 기능 PRD — 기대 별점 Supabase 저장 (v5)
+
+- 상태: **승인됨** (2026-12-09 11:37 KST, docs/approvals.md #8) (v5 장만 해당. 위 1~7장·v2·v3·v4 장과 각 '질문 목록'은 그대로이며 이 장에서 고치지 않는다)
+- 작성: 2026-12-09 · 근거: `docs/request-rating-supabase.md`(사용자 원문), `docs/backend.md`, 이 PRD의 v3 장(V3-B·V3-C·V3-E·V3-F)과 v4 장(구조), `site/js/rating-store.js`, `site/js/rating.js`, `site/js/rating-rules.js`, `tests/rating-store.test.js`, `tests/rating-rules.test.js`, `site/index.html`(292~301행 스크립트 순서), `site/js/application-store.js`, `site/js/supabase-config.js`
+- **대신한 것**: 없음. 필요한 파일이 모두 있다. 테스트 실행은 v4와 같이 Vitest 형식 파일을 Vitest 호환 실행기(node:test 기반)로 돌린다.
+- 질문 정책: 사용자는 'PRD 승인'과 'Production 배포 승인' 두 곳에서만 멈춘다. 빈칸은 묻지 않고 가장 안전한 해석으로 정해 **(가정 E○)** 로 표시했다(V5-L). **요청 원문의 '바꿀 것'·'구현 방식'·'검토할 것'은 글자 그대로 옮겼다**(오타 포함).
+- 장 번호: **V5-A ~ V5-M**
+
+## V5-A. 목표 · 범위
+
+**목표** (원문): 제품 별점을 Supabase에 저장하도록 바꿔줘.
+
+**방문자의 행동**: v3와 같다. 제품 카드에서 별 1~5개를 눌러 기대 별점을 남긴다. 이번에 달라지는 점은 두 가지다. 남긴 별점이 서버에 모이고, 평균 자리에 실제 평균과 참여 인원이 보인다.
+
+**범위**
+- 하는 것: `rating-store.js`의 저장·요약을 Supabase 함수 두 개(`submit_rating`, `get_rating_summary`)로 바꾼다. 평균 자리 문구를 실제 값으로 바꾼다(`rating.js`에서 평균 문구에 필요한 최소한만).
+- 바뀌는 파일은 **3개뿐**이다: `site/js/rating-store.js`, `tests/rating-store.test.js`, `site/js/rating.js`(평균 문구 부분만) (가정 E1).
+- 바꾸지 않는 것: `rating-rules.js`·`rating.css`·`index.html`·`quiz.html`·`supabase-config.js`·`application*.js`·`countdown.js`·`main.js`·퀴즈 파일·모든 CSS·이미지·`tests/rating-rules.test.js`, 그리고 Supabase의 표 구조·권한·함수.
+- 하지 않는 것: 별점 지우기 / 평균 자동 새로 고침(주기 조회) / 몇 명부터 평균을 보여 줄지 같은 기준 추가 / 방문자 로그인.
+- 1장의 목표(주 버튼 '체험단 신청하기')는 바뀌지 않는다. 별점은 보조 행동이다.
+
+## V5-B. 요청 원문 (그대로)
+
+**[바꿀 것]**
+- site/js/rating-store.js 파일만 고친다. 화면 파일과 rating-rules.js는 그대로 둔다.
+- saveRating / getMyRating / getSummary 함수 이름과 돌려주는 모양은 바꾸지 않는다.
+- saveRating: Supabase 함수 submit_rating(visitor_id, product_id, stars)을 부르고,
+  내 별점은 지금처럼 브라우저에도 기억한다.
+- getMyRating: 지금처럼 브라우저에서 읽는다.
+- getSummary: Supabase 함수 get_rating_summary(product_id)로 평균 · 참여 인원을 가져온다.
+- 평균 자리의 "모두의 별점은 곧 공개돼요"를 실제 평균 · 인원으로 바꾼다.
+  표시 예: ★ 4.3 · 12명이 기대해요 / 참여 0명이면 "아직 별점이 없어요"
+  (이 문구 변경은 화면 파일에서 필요한 최소한만 허용)
+- 별점을 남기면 평균을 다시 불러와 바로 바뀜다.
+- 저장이 안 되면 화면이 멈추지 않고 "지금은 별점을 저장할 수 없어요" 상태를 돌려준다.
+
+**[구현 방식 — PRD에 그대로 넣기]**
+- docs/backend.md를 먼저 읽고, 거기 적힌 함수 두 개 · 주소 · 공개 키만 쓴다.
+  주소 · 키는 #3에서 만든 site/js/supabase-config.js를 그대로 쓴다.
+- ratings 표를 직접 읽거나 쓰지 않는다. 비밀 키는 어떤 파일에도 넣지 않는다.
+- 2회차 별점 테스트 1~5(규칙)는 그대로 통과해야 한다.
+- 저장 담당 테스트는 Supabase를 가짜로 바꿔 아래 3개를 추가한다.
+  6) saveRating(panty, 4) 후 saveRating(panty, 2) → submit_rating이 두 번 불리고 내 별점은 2
+  7) Supabase가 실패 응답 → 오류 없이 "저장할 수 없어요" 상태
+  8) get_rating_summary가 평균 4.3 · 12명 응답 → getSummary가 { 평균 4.3, 참여인원 12 }
+- 테스트를 통과시키려고 기대 결과를 고치지 않는다. 통과 개수를 gate-log에 남긴다.
+- 표 구조 · 권한 · 함수는 바꾸지 않는다. 필요해 보이면 바꾸지 말고 나에게 알려줘.
+
+**[검토할 것 — PRD에 넣어 검토 담당이 보게]**
+- 바뀐 파일이 rating-store.js(와 평균 문구에 필요한 최소한)뿐인지
+- Preview에서 별점을 남기면 평균 · 인원이 바뀌는지, 다시 누르면 인원이 늘지 않는지
+- 화면에 보이는 숫자가 실제 값만인지 (지어낸 평균 · 인원 없음)
+- 파일 · GitHub 커밋에 비밀 키가 없는지
+
+## V5-C. 해석 메모 (원문은 바꾸지 않는다. 구현 담당이 같은 뜻으로 읽도록 적어 둔 것)
+
+| # | 원문 | 해석 메모 |
+|---|---|---|
+| 1 | "바로 바뀜다" | 오타로 보고 **"바로 바뀐다"** 로 읽는다. 원문 인용(V5-B)에서는 고치지 않는다 |
+| 2 | "rating-store.js 파일만 고친다" + "(화면 파일에서 필요한 최소한만 허용)" | 저장 파일 외에 `rating.js`의 평균 문구 부분만 바꾼다. 저장 테스트를 담은 `tests/rating-store.test.js`도 바뀐다(사례 6~8 추가는 원문 지시). 그 밖의 파일은 바꾸지 않는다 (E1) |
+| 3 | "돌려주는 모양은 바꾸지 않는다" | v3 V3-F-3 표의 모양 그대로다. `saveRating` → `{ok:true, rating}` / `{ok:false, reason}`, `getMyRating` → 1~5 또는 `null`, `getSummary` → `{average, participantCount}`. 원문의 "평균·참여인원"은 코드에서 `average`·`participantCount`로 쓴다(v3와 같음) |
+| 4 | "2회차 별점 테스트 1~5" | 이 PRD의 v3 장 사례 1~5(`tests/rating-rules.test.js`)를 말한다. 파일은 바꾸지 않는다 |
+| 5 | "#3에서 만든 supabase-config.js" | v4 장에서 만든 `site/js/supabase-config.js`(`window.MyfitSupabaseConfig = { url, publishableKey }`)를 말한다. 읽기만 한다 |
+| 6 | v3 규칙 5 "오늘 화면: … 평균 자리에는 '모두의 별점은 곧 공개돼요'" · 가정 B5 | v3 규칙표(V3-B)는 그대로 두되, 규칙 5의 '오늘 화면'은 v3 회차의 화면을 말한다. v5에서 사용자가 이 문구를 실제 평균·인원으로 바꾸라고 지시했으므로 **v5 원문이 앞선다.** 규칙 1~4·6·7은 그대로 지킨다 |
+| 7 | 7) "Supabase가 실패 응답" | 세 경우를 모두 실패로 본다. ① 응답에 `error`가 있음 ② 호출이 예외를 던짐 ③ 15초 안에 응답이 없음. 결과는 모두 `{ok:false, reason:'unavailable'}`이고, 화면은 이 값을 보고 "지금은 별점을 저장할 수 없어요"를 보여 준다 |
+| 8 | "다시 누르면 인원이 늘지 않는지" | 서버는 `visitor_id + product_id`를 한 줄로 저장한다(backend.md 2-2). 같은 브라우저는 같은 `visitor_id`를 계속 쓰므로 인원이 그대로이고 평균만 바뀐다 |
+
+## V5-D. 테스트 사례 · 매핑 · 대체 표
+
+### D-1. 테스트 사례 (원문 그대로)
+
+| # | 원문 |
+|---|---|
+| 1~5 | 2회차 별점 테스트 1~5(규칙)는 그대로 통과해야 한다. (v3 V3-C 사례 1~5, 기대 결과 그대로) |
+| 6 | saveRating(panty, 4) 후 saveRating(panty, 2) → submit_rating이 두 번 불리고 내 별점은 2 |
+| 7 | Supabase가 실패 응답 → 오류 없이 "저장할 수 없어요" 상태 |
+| 8 | get_rating_summary가 평균 4.3 · 12명 응답 → getSummary가 { 평균 4.3, 참여인원 12 } |
+
+### D-2. 자동 테스트 매핑
+
+- 사례 1~5: `tests/rating-rules.test.js` 그대로(**파일 변경 없음**). 제목과 기대 결과는 v3 V3-C-2와 같다.
+- 사례 6~8: `tests/rating-store.test.js`. 제목은 `사례 6: …`, `사례 7: …`, `사례 8: …`로 쓰고 원문 입력·기대 결과를 넣는다.
+- 주입 방법: `createRatingStore(getStorage, getClient)`(V5-E-2). `getStorage`는 메모리 저장소를 돌려준다(v3 테스트의 `memoryStorage()` 그대로). `getClient`는 **가짜 Supabase**를 돌려준다. 가짜는 `rpc(name, args)`를 받을 때마다 `{ name, args }`를 배열에 기록하고, 정해 둔 응답(또는 예외)을 돌려주는 단순 객체다. `from` 함수는 두지 않는다. 두더라도 부르면 예외를 던지게 해서 표 직접 접근이 드러나게 한다.
+
+| 사례 | 테스트 제목 | 검사 대상 | 확인하는 것 (기대 결과 그대로) |
+|---|---|---|---|
+| 6 | `사례 6: saveRating(panty, 4) 후 saveRating(panty, 2) → submit_rating이 두 번 불리고 내 별점은 2` | `saveRating`, `getMyRating` (메모리 저장소 + 가짜가 `{data: 보낸 stars, error:null}` 응답) | `submit_rating` 기록이 **정확히 2건**. 인자는 차례로 `{visitor_id, product_id:'panty', stars:4}`, `{visitor_id, product_id:'panty', stars:2}`이고 두 `visitor_id`가 같은 값. `getMyRating('panty')`가 `2` |
+| 7 | `사례 7: Supabase가 실패 응답 → 오류 없이 "저장할 수 없어요" 상태` | `saveRating`, `getMyRating` | (가) 가짜가 `{data:null, error:{code:'XX000', message:'fail'}}`를 돌려줄 때 (나) 가짜 `rpc`가 예외를 던질 때. 둘 다 `saveRating('panty', 4)`가 예외 없이 `{ok:false, reason:'unavailable'}`. 브라우저의 내 별점은 바뀌지 않음(미리 저장해 둔 값이 있으면 그대로, 없으면 `getMyRating`이 `null`) |
+| 8 | `사례 8: get_rating_summary가 평균 4.3 · 12명 응답 → getSummary가 { 평균 4.3, 참여인원 12 }` | `getSummary` | 가짜가 `{data:[{average:4.3, participant_count:12}], error:null}`를 돌려줄 때 `getSummary('panty')`가 `{average:4.3, participantCount:12}`(`toEqual`). `rpc` 기록이 `get_rating_summary`, 인자 `{product_id:'panty'}` |
+
+- 쓸 수 있는 expect 메서드는 v4 V4-D-2와 같다(`toBe`/`toEqual`/`toBeNull`/`toBeTruthy`/`toBeFalsy`/`toMatch`/`toContain`/`toHaveLength`/`toHaveProperty`/`not`, `vi.fn()`). 가짜의 호출 기록은 배열로 두고 `toHaveLength`·`toEqual`로 본다.
+- 테스트를 통과시키려고 기대 결과를 고치지 않는다. 통과하지 않으면 `rating-store.js`를 고친다.
+
+### D-3. v3 저장 테스트 대체 표 (`tests/rating-store.test.js`)
+
+v5에서 `getSummary`가 브라우저가 아니라 서버에서 값을 가져오도록 **요구 자체가 바뀌었다.** 그래서 v3 테스트 가운데 "요약은 내 별점만 센다"를 전제로 한 부분은 더 이상 맞지 않는다. 아래와 같이 정리한다. 남는 보조 테스트에는 가짜 Supabase 주입만 더하고, 기대 결과는 그대로 둔다.
+
+| v3 테스트 | v5에서 | 설명 |
+|---|---|---|
+| 사례 6 (4 → 2, 내 별점 2, `getSummary` participantCount 1) | **대체** → v5 사례 6 | 내 별점 2는 v5 사례 6에 그대로 있다. "participantCount 1"은 서버 집계로 바뀌어 저장 담당이 정하지 않는다 |
+| 사례 7 (브라우저 저장 꺼짐 → unavailable) | **보조로 옮김** | `보조: 브라우저 저장이 꺼지면 unavailable, submit_rating 호출 0번`. 기대 결과는 같고 서버 호출 0번 확인을 더한다. v5 사례 7(서버 실패)이 사례 번호를 쓴다 |
+| 보조: 제품 두 개 독립 | 유지 | 가짜 주입만 추가 |
+| 보조: 범위 밖 6 → invalid_rating | 유지 | 가짜 주입 + `rpc` 호출 0번 확인 추가 |
+| 보조: 알 수 없는 제품 → invalid_product | 유지 | 〃 |
+| 보조: 성공 결과 `{ok:true, rating}` | 유지 | 가짜가 `{data:5, error:null}` 응답 |
+| 보조: 저장소 막힘 → getMyRating null, getSummary 빈 요약 | 유지(getMyRating) / **대체**(getSummary) | getSummary 부분은 아래 새 보조 "서버 실패 → 빈 요약"으로 옮긴다 |
+| 보조: getStorage 예외 → unavailable·null·빈 요약 | 유지(saveRating·getMyRating) / **대체**(getSummary) | 〃 |
+| 보조: 깨진 저장값 → null | 유지 | |
+| 보조: 저장 키 `myfit:v1:rating:<id>` 형식·한 건 | 유지 | 가짜 주입만 추가 |
+| 보조: 방문자 ID 재사용 | 유지 | 가짜 주입만 추가 |
+| 보조: **getSummary는 내 별점만 센다** | **대체** → v5 사례 8 + 새 보조 | v5 요구와 정반대(서버 집계)이므로 지운다 |
+
+**새 보조 테스트**(제목 `보조: …`, 사례 통과 수에 넣지 않음, 선택): ① `get_rating_summary`가 `error` / 예외 → `{average:null, participantCount:0}` ② 응답 `{average:null, participant_count:0}` → `{average:null, participantCount:0}` ③ `average`가 문자열 `"4.3"`이면 숫자 `4.3` ④ 알 수 없는 제품 ID의 getSummary는 `rpc` 0번 + 빈 요약 ⑤ `getClient`가 `null`을 돌려주면 saveRating `unavailable`, getSummary 빈 요약 ⑥ 서버가 돌려준 stars가 1~5 정수가 아니면 보낸 값으로 결과·기록 ⑦ 가짜에 `from`을 두고 부르면 기록되게 했을 때 `from` 호출 0번.
+
+**원칙과 충돌하지 않는 이유**: "기대 결과를 고치지 않는다"는 같은 요구 안에서 테스트를 통과시키려고 정답을 바꾸지 말라는 뜻이다. 이번 대체는 사용자가 요구 자체를 바꾼 데(요약을 서버에서 가져옴) 따른 것이고, 'PRD 승인'으로 확정된다.
+
+### D-4. 게이트 기록
+
+- gate-log에 다음을 남긴다: **별점 규칙 n/5**(사례 1~5), **별점 저장 n/3**(사례 6~8), 그리고 전체 통과 수(퀴즈 8/8, 신청 8/8, 보조 포함 전체 n/n).
+
+## V5-E. 구현 방식
+
+### E-1. 파일과 역할 (v3 3분할 유지)
+
+| 역할 | 파일 | v5 변경 |
+|---|---|---|
+| 저장 | `site/js/rating-store.js` | 서버 저장·요약으로 교체 (E-2~E-5) |
+| 화면 | `site/js/rating.js` | 평균 자리 문구만 (V5-F) |
+| 규칙 | `site/js/rating-rules.js` | 없음 |
+| 테스트 | `tests/rating-store.test.js` | 사례 6~8 + D-3 정리 |
+
+- 맨 위 주석 "3회차에 이 파일만 Supabase로 교체"는 할 일이 끝났으므로 "v5: Supabase 함수 submit_rating·get_rating_summary로 저장·요약" 같은 설명으로 바꾼다(가정 E18). "localStorage에만 한다"는 설명 줄도 실제와 맞게 고친다.
+
+### E-2. 내보내는 것 (이름·모양 그대로)
+
+| 이름 | 돌려주는 값 |
+|---|---|
+| `saveRating(productId, rating)` | `{ok:true, rating}` / `{ok:false, reason:'invalid_product'|'invalid_rating'|'unavailable'}` |
+| `getMyRating(productId)` | 1~5 또는 `null` |
+| `getSummary(productId)` | `{ average: number|null, participantCount: number }` |
+| `createRatingStore(getStorage, getClient)` | 위 세 함수를 가진 객체. **`getClient`는 선택 인자로 새로 더한다.** Supabase 클라이언트(또는 테스트용 가짜)를 돌려주는 함수이고, 예외를 던질 수 있다 |
+
+- 세 함수 모두 async이며 **예외를 던지지 않는다**(Promise를 reject하지 않음).
+- `getClient`가 없으면 기본 동작으로 `window.supabase.createClient(window.MyfitSupabaseConfig.url, window.MyfitSupabaseConfig.publishableKey, { auth: { persistSession:false, autoRefreshToken:false, detectSessionInUrl:false } })`를 **한 번 만들어 재사용**한다(`application-store.js`의 `getClient`와 같은 방식). 만들기에 실패하면 `null`을 기억하지 않고 다음 호출 때 다시 시도한다(가정 E3).
+- Node(테스트)에서 `getClient`를 넣지 않으면 `window`가 없으므로 클라이언트는 `null`이 되고 실패로 처리된다.
+
+### E-3. 스크립트 순서와 지연 생성
+
+- `index.html`(바꾸지 않음)의 순서: `rating-rules.js` → `rating-store.js` → `rating.js` → **Supabase CDN** → `supabase-config.js` → … (모두 `defer`). 그래서 `rating.js`가 처음 화면을 그리며 `getSummary`를 부를 때는 아직 `window.supabase`와 `window.MyfitSupabaseConfig`가 없다.
+- 그래서 저장 담당은 Supabase가 실제로 필요한 순간에 클라이언트를 만든다(지연 생성). 필요한 순간에 `window.supabase`나 설정이 아직 없고 **DOMContentLoaded가 아직 일어나지 않았으면**, DOMContentLoaded까지 기다린 뒤 다시 확인한다. 그래도 없으면 실패로 처리한다(가정 E3).
+- **주의(구현 담당 필독)**: defer 스크립트가 실행될 때 `document.readyState`는 이미 `'interactive'`다. 그래서 `readyState === 'loading'`으로 판단하면 첫 화면에서 기다리지 않고 곧바로 실패한다. 판단은 아래 방식으로 한다.
+  - `rating-store.js`가 실행될 때 DOMContentLoaded 리스너를 등록하고, 이벤트가 오면 `domReady = true`로 둔다.
+  - 클라이언트가 필요한데 라이브러리·설정이 없으면, `domReady`가 false일 때만 그 이벤트를 기다린다.
+  - 기다리는 시간도 아래 15초 제한 안에 넣는다.
+  - `readyState === 'complete'`이면 이미 지난 것으로 본다.
+- 확인 방법: Preview 첫 화면에서 평균 자리가 서버 값으로 채워지면 이 처리가 맞는 것이다(V5-G).
+
+### E-4. 함수별 동작
+
+**saveRating(productId, rating)** — 순서를 지킨다.
+1. 규칙 검사(`MyfitRatingRules`): 제품이 틀리면 `invalid_product`, 별점이 틀리면 `invalid_rating`. 서버를 부르지 않는다.
+2. 브라우저 저장소에서 방문자 ID(`myfit:v1:visitor-id`)를 읽는다. 없으면 만들어 저장한다(v3 방식 그대로). 저장소를 쓸 수 없으면 `{ok:false, reason:'unavailable'}`를 돌려주고 **서버를 부르지 않는다.**
+3. `client.rpc('submit_rating', { visitor_id, product_id, stars })`를 부른다. 시간 제한은 15초다(가정 E6).
+4. 성공(`error` 없음)하면 **그때** 브라우저에 내 별점을 기록한다(`myfit:v1:rating:<id>`, `{rating, visitorId, savedAt}`). 그리고 `{ok:true, rating}`을 돌려준다. `rating`은 서버가 돌려준 stars이고, 그 값이 1~5 정수가 아니면 보낸 값을 쓴다(가정 E5).
+5. 실패(`error` 있음, 예외, 15초 초과, 클라이언트 없음)하면 브라우저의 내 별점은 **바꾸지 않고** `{ok:false, reason:'unavailable'}`를 돌려준다. 2단계에서 처음 만든 방문자 ID는 남는다(가정 E4).
+
+**getMyRating(productId)** — v3 그대로다. 브라우저에서만 읽고 서버를 부르지 않는다.
+
+**getSummary(productId)**
+1. 제품이 틀리면 서버를 부르지 않고 `{average:null, participantCount:0}`를 돌려준다.
+2. `client.rpc('get_rating_summary', { product_id })`를 부른다(15초 제한).
+3. 응답 `data[0]`의 `average`·`participant_count`를 `{average, participantCount}`로 바꾼다.
+   - `average`는 숫자로 변환한다(문자열로 올 수 있음).
+   - `participantCount`는 0 이상 정수일 때만 쓴다.
+   - 참여 0명이거나 average가 숫자가 아니면 `{average:null, participantCount:0}`.
+4. 실패(error·예외·시간 초과·`data`가 배열이 아님)하면 예외 없이 `{average:null, participantCount:0}`.
+   - **반환 모양을 바꿀 수 없어서 화면은 '실패'와 '0명'을 구별하지 못한다** (가정 E8, V5-M).
+- 평균을 다시 계산하지 않는다. 서버가 소수 첫째 자리로 돌려준 값을 쓴다(backend.md 3장).
+
+### E-5. 금지
+
+- `ratings` 표 직접 접근(`.from('ratings')`) 금지. `.select(`·`.insert(`·`.update(`·`.delete(`·`.upsert(` 금지. 쓰는 것은 `rpc('submit_rating', …)`와 `rpc('get_rating_summary', …)` 두 가지뿐이다.
+- 비밀 키(`service_role`·`sb_secret_`)와 Legacy anon 키 금지. 주소·공개 키는 `supabase-config.js`에서 읽기만 하고 `rating-store.js`에 옮겨 적지 않는다.
+- `console.` 출력 추가 금지, 쿠키 금지. 브라우저 저장 키는 v3 그대로 `myfit:v1:visitor-id`, `myfit:v1:rating:<id>` 두 종류뿐이다(가정 E17).
+- 서버로 보내는 것은 `visitor_id`·`product_id`·`stars`뿐이다. 이름·연락처 등은 보내지 않는다.
+
+## V5-F. 화면 요구 (`rating.js` 최소 변경)
+
+### F-1. 바꾸는 것
+
+- 고정 문구 상수 `TEXT_AVG = '모두의 별점은 곧 공개돼요'`와 그 사용을 없앤다. 평균 자리(`p.rating__avg`)는 **처음에 비워 두고** `getSummary` 결과로 채운다.
+- 문구 만들기: `window.MyfitRatingRules`의 `formatAverage`와 `EMPTY_TEXT`를 쓴다. 규칙을 `rating.js`에 다시 쓰지 않는다. 규칙 객체가 없으면 평균 자리를 비워 둔다(가정 E12).
+- 불러오는 때: ① 처음 화면을 그릴 때 1번 ② 저장 성공(`ok:true`) 직후 1번. 저장이 실패하면 평균을 다시 부르지 않고 그대로 둔다. 기존 오류 문구 "지금은 별점을 저장할 수 없어요"는 v3와 같이 보여 준다.
+- 응답 순서: 한 카드에서 요청이 겹치면 **마지막 요청의 결과만** 반영한다. 늦게 온 이전 응답이 새 값을 덮지 않게 한다(가정 E11).
+- `getSummary` 호출도 v3의 `safeCall`을 쓴다. fallback은 `{average:null, participantCount:0}`.
+- 그 밖의 화면 구조·클래스·aria·CSS·문구는 그대로다. 내 별점 줄·버튼·오류 표시 코드는 바꾸지 않는다.
+
+### F-2. 평균 자리 문구
+
+| 상태 | 평균 자리 | 출처 |
+|---|---|---|
+| 첫 응답 전 | (비어 있음) | 지어낸 숫자를 막기 위해 (가정 E9) |
+| 참여 1명 이상 + 평균이 숫자 | `★ {formatAverage(average)} · {participantCount}명이 기대해요` 예: `★ 4.3 · 12명이 기대해요`, `★ 4.0 · 1명이 기대해요` | 원문 표시 예 |
+| 참여 0명 | `아직 별점이 없어요` (`EMPTY_TEXT`) | 원문 |
+| 요약 실패(빈 요약이 옴) | `아직 별점이 없어요` — 0명과 구별되지 않음 | 가정 E8 [확인 필요] |
+| 참여 1명 이상인데 평균이 숫자가 아님 | (비워 둠) | 가정 E13 |
+| 저장 실패 | 평균은 그대로, ⑤ "지금은 별점을 저장할 수 없어요" 표시 | v3 그대로 |
+
+- `★`와 숫자 사이, `·` 앞뒤는 공백 한 칸이다. 인원은 쉼표 없이 정수 그대로 쓴다.
+- 새 문구(감사·격려·'평균' 같은 설명어)는 더하지 않는다. v3 V3-E-4 금지 표현('만족도'·'후기 평점'·'평점'·'리뷰' 등)은 코드 주석에도 쓰지 않는다.
+- 다른 방문자가 남긴 별점은 새로 고침해야 반영된다. 주기적으로 다시 불러오지 않는다(가정 E19).
+
+### F-3. 대안 (채택 안 함)
+
+- 요약이 실패하면 평균 자리를 비워 두는 방법도 있다. 그러려면 `getSummary`의 반환 모양에 실패 표시를 더해야 하는데, 원문은 반환 모양 변경을 금지한다. 그래서 채택하지 않는다. 사용자가 원하면 다음 회차에 모양 변경을 승인받아 바꾼다.
+
+## V5-G. 검토할 것
+
+**원문 (그대로)**
+- 바뀐 파일이 rating-store.js(와 평균 문구에 필요한 최소한)뿐인지
+- Preview에서 별점을 남기면 평균 · 인원이 바뀌는지, 다시 누르면 인원이 늘지 않는지
+- 화면에 보이는 숫자가 실제 값만인지 (지어낸 평균 · 인원 없음)
+- 파일 · GitHub 커밋에 비밀 키가 없는지
+
+**기획이 덧붙인 것**
+- Preview 첫 화면에서 두 카드의 평균 자리가 서버 값으로 채워지는지 확인한다. 계속 비어 있거나 늘 "아직 별점이 없어요"이면 E-3 지연 생성을 의심한다.
+- 두 제품이 서로 독립인지 확인한다(panty에 남겨도 bellyband의 평균·인원은 그대로).
+- 새로 고침해도 내 별점이 남는지 확인한다.
+- 다른 브라우저나 시크릿 창에서 별점을 남기면 그 제품의 인원이 +1 되는지 확인한다.
+- 같은 브라우저에서 다른 별을 다시 누르면 인원은 그대로이고 평균만 바뀌는지 확인한다.
+- 저장이 실패할 때 화면이 멈추지 않는지 확인한다. 개발자 도구에서 오프라인으로 바꾸거나 요청을 막고 누르면 "지금은 별점을 저장할 수 없어요"가 나와야 하고, 내 별점·평균이 바뀌지 않아야 하며, 카운트다운·신청 버튼은 계속 동작해야 한다.
+- 카운트다운 3곳·퀴즈·체험단 신청 폼·기존 문구가 바뀌지 않았는지 확인한다.
+- 390px(그리고 360px)에서 `★ 4.3 · 12명이 기대해요`가 이상하게 줄바꿈되거나 잘리지 않는지, 가로 스크롤이 없는지 확인한다.
+- 네트워크 응답에 다른 사람의 `visitor_id` 등 개인 데이터가 없는지 확인한다(`get_rating_summary` 응답은 `average`·`participant_count`뿐이어야 함). 요청은 `rpc/submit_rating`·`rpc/get_rating_summary`만 있고 `ratings` 표 주소 요청은 없어야 한다.
+- **테스트로 남긴 별점은 지울 수 없다.** Preview와 Production은 같은 Supabase 프로젝트를 쓰고, 방문자 권한으로는 삭제가 안 되며, 삭제는 하지 않는다. 그래서 검토 중 남긴 별점은 실제 집계에 남는다. 검토 담당은 남긴 별점(제품·별 수)과 쓴 브라우저(일반·시크릿 등)를 기록하고, 팀장이 사용자에게 알린다.
+
+## V5-H. 지켜야 할 것
+
+1. 바뀌는 파일은 `site/js/rating-store.js`, `tests/rating-store.test.js`, `site/js/rating.js`(평균 문구 부분) **3개뿐**이다. 그 밖의 파일은 해시가 같아야 한다. 팀장이 게이트 전후로 비교한다.
+2. 표 구조·권한·함수(backend.md 2~4장)는 바꾸지 않는다. 필요해 보이면 바꾸지 말고 사용자에게 알린다.
+3. 비밀 키 금지. 주소·공개 키는 `supabase-config.js` 한 곳에만 둔다.
+4. `ratings` 표 직접 접근 금지. 함수 두 개만 쓴다.
+5. 숫자를 지어내지 않는다. 평균·인원은 서버 응답 값만 보여 주고, 기본값·예시값·미리 채운 값은 두지 않는다.
+6. 저장이 안 돼도 화면이 멈추지 않는다. 세 함수는 예외를 던지지 않는다.
+7. 카운트다운·퀴즈·신청 폼·기존 문구는 바꾸지 않는다.
+8. 저장 담당과 그 테스트는 한 사람(builder-A)이 쓴다(규칙·테스트 한 명 원칙).
+9. 배포: `preview` 브랜치(`booguyjiwon-pixel/myfit-landing`) → Preview → 검토 → 사용자 'Production 배포 승인' → `main`. 승인 전에는 `main`에 push·병합하지 않는다. Production 주소: https://myfit-landing-one.vercel.app. 막혔을 때는 원문을 따른다(Claude in Chrome 사용, 로그인·커밋·배포 버튼은 사용자 확인, 삭제·공개 전환·결제 금지, 안 되면 클릭 순서 안내).
+
+## V5-I. 구현 담당 배정 제안 (확정은 팀장이 file-ownership.md에)
+
+| 담당 | 파일 | 비고 |
+|---|---|---|
+| builder-A (저장·테스트, **유일**) | `site/js/rating-store.js`, `tests/rating-store.test.js` | V5-E 전체, V5-D 사례 6~8·대체 표. 가짜 Supabase는 테스트 파일 안에 둔다 |
+| builder-B (화면) | `site/js/rating.js` | V5-F만. 저장 호출은 세 함수만 쓴다. 평균 관련 줄 밖은 고치지 않는다 |
+
+- 순서 제안: ① A가 `createRatingStore(getStorage, getClient)`와 반환 모양을 먼저 확정(모양은 v3와 같으므로 B는 바로 시작 가능) ② A·B 동시 진행 ③ 자동 게이트 ④ Preview 검토.
+- 계약(V5-E-2)이 바뀌면 소유자끼리 직접 고치지 말고 팀장에게 알려 이 장을 먼저 고친다.
+
+## V5-J. 자동 게이트에 더할 것 (팀장 참고)
+
+- 테스트: 별점 규칙 **n/5**, 별점 저장 **n/3**, 전체 통과 수를 gate-log에 적는다. 기존 테스트(퀴즈·신청)도 계속 통과해야 한다.
+- 키 검사: `site/` 전체와 git 기록에서 `service_role`·`sb_secret_` 0건, JWT 모양 문자열 0건. 프로젝트 주소·`sb_publishable_`가 나오는 곳은 `supabase-config.js` 하나뿐이다.
+- 표 직접 접근: `site/`에서 `.from('ratings')`·`.from("ratings")` **0건**. `rating-store.js`에서 `.select(`·`.insert(`·`.update(`·`.delete(`·`.upsert(` 0건. `rpc(` 호출 이름은 `submit_rating`·`get_rating_summary`뿐이다.
+- 바뀐 파일: v5 시작 전 해시와 비교해 바뀐 파일이 **정확히 3개**(`rating-store.js`, `rating-store.test.js`, `rating.js`)인지 확인한다.
+- `rating.js` diff: 평균 자리 관련 줄(TEXT_AVG 제거, 평균 자리 생성, 요약 불러오기·문구 만들기, 저장 성공 뒤 다시 불러오기)만 있어야 한다. 버튼·내 별점 줄·오류 표시·init 코드 변경은 0줄이어야 한다.
+- `rating*.js`에 `console.`·`document.cookie` 추가 0건, 새 localStorage 키 0건. 별점 파일 금지 표현 검사(`tests/rating-rules.test.js` 보조)도 계속 통과해야 한다.
+- `rating.js`·`rating-store.js`에 숫자 리터럴로 된 평균·인원 예시가 없어야 한다(예: `4.3`, `12명`은 테스트 파일에만 있음).
+
+## V5-K. 수용 기준
+
+1. 별점 규칙 **5/5**, 저장 **3/3** 통과(기대 결과 수정 없이). 기존 테스트 모두 통과.
+2. V5-B 원문(바꿀 것·구현 방식·검토할 것)이 요청서와 글자까지 같다.
+3. 바뀐 파일 3개뿐이고, `rating.js` diff는 평균 관련 줄만이다.
+4. V5-J 키 검사·표 직접 접근 검사를 통과한다.
+5. Preview에서: 남기면 평균·인원이 바로 바뀐다. 같은 브라우저에서 다시 누르면 인원이 그대로다. 다른 브라우저에서 남기면 +1이다. 새로 고침 후 내 별점이 유지된다.
+6. 화면의 숫자는 서버 응답 값뿐이다(지어낸 평균·인원 0건).
+7. 저장 실패 시 화면이 멈추지 않고 "지금은 별점을 저장할 수 없어요"가 나온다.
+8. 390px·360px에서 가로 스크롤·잘림이 없다.
+9. V5-G 검토 항목을 마치고, 검토 중 남긴 별점 기록을 사용자에게 알린다.
+
+## V5-L. 가정 목록 (v5)
+
+| # | 가정 | 근거·이유 |
+|---|---|---|
+| E1 | 바뀌는 파일은 `rating-store.js`·`tests/rating-store.test.js`·`rating.js`(평균 문구 부분) 3개. 표 구조·권한·함수 변경 없음 | 원문 '바꿀 것'(화면 파일은 최소한 허용)과 사례 6~8 추가 지시 |
+| E2 | 공개 함수 3개의 이름·반환 모양은 v3 그대로. `createRatingStore(getStorage, getClient)`에 **두 번째 선택 인자** 추가 | 원문 "돌려주는 모양은 바꾸지 않는다", 가짜 Supabase 주입 필요 |
+| E3 | 클라이언트는 필요한 순간에 만들어 재사용(실패하면 기억하지 않고 다음에 다시 시도). 라이브러리·설정이 없고 DOMContentLoaded 전이면 그 이벤트까지 기다린 뒤 다시 확인, 그래도 없으면 실패. 판단은 `readyState === 'loading'`이 아니라 저장 파일이 등록한 DOMContentLoaded 플래그로 한다 | `index.html`에서 별점 스크립트가 CDN보다 먼저 실행되고, defer 실행 때 readyState는 이미 `'interactive'`다 |
+| E4 | 브라우저의 내 별점은 서버 저장 성공 뒤에만 기록. 실패해도 이미 만든 방문자 ID는 남는다 | 저장 안 된 값을 저장된 것처럼 보이지 않게 함(v3 B8). ID는 다음 시도에 같은 값을 쓰기 위함 |
+| E5 | 성공 결과의 `rating`은 서버가 돌려준 stars, 1~5 정수가 아니면 보낸 값 | backend.md: submit_rating은 저장된 stars를 돌려준다 |
+| E6 | 서버 응답 대기 15초 초과는 실패 | v4 가정 C10과 같은 기준 |
+| E7 | getSummary: `data[0]`을 `{average(숫자로 변환), participantCount}`로. 0명 또는 평균이 숫자가 아니면 `{null, 0}`. 알 수 없는 제품은 서버 호출 없이 빈 요약 | backend.md 3장, 반환 모양 유지 |
+| E8 | 요약 실패도 `{average:null, participantCount:0}`이라 화면은 실패와 0명을 구별 못 하고 "아직 별점이 없어요"가 보일 수 있다 | 반환 모양 변경 금지. 대안(실패 시 비워 두기)은 모양을 바꿔야 해서 채택 안 함 |
+| E9 | 첫 응답 전에는 평균 자리를 비워 둔다 | 지어낸 숫자·옛 문구 노출 방지 |
+| E10 | 평균은 처음 그릴 때 1번, 저장 성공 직후 1번 불러온다. 저장 실패 때는 그대로 | 원문 "별점을 남기면 평균을 다시 불러와" |
+| E11 | 한 카드에서 요청이 겹치면 마지막 요청 결과만 반영 | 빠르게 여러 번 누를 때 옛 값이 덮는 것 방지 |
+| E12 | `rating.js`는 `MyfitRatingRules.formatAverage`·`EMPTY_TEXT`를 쓰고, 규칙 객체가 없으면 평균 자리를 비워 둔다 | 규칙 복제 금지(v3), 지어낸 문구 방지 |
+| E13 | 인원 1명 이상인데 평균이 숫자가 아니면 평균 자리를 비워 둔다 | 앞뒤가 안 맞는 숫자 표시 방지 |
+| E14 | v3 저장 테스트 일부는 D-3 표대로 대체·이동, 나머지 보조는 기대 결과 그대로 가짜 주입만 추가 | 요구 자체가 바뀜. PRD 승인으로 확정 |
+| E15 | 가짜 Supabase는 `rpc(name, args)` 기록 + 정해 둔 응답/예외만 가진 객체. expect 메서드는 v4 제한 목록만 | 게이트 실행기 호환 |
+| E16 | Preview 검토로 남긴 별점은 지울 수 없어 실제 집계에 남는다. 기록하고 사용자에게 알린다 | anon 삭제 불가, 삭제 금지(원문) |
+| E17 | 브라우저 저장 키는 v3 그대로 두 종류. console·쿠키 추가 없음 | v3 V3-F-4 |
+| E18 | `rating-store.js` 맨 위 주석을 v5 실제 동작에 맞게 고친다 | "3회차에 교체" 주석은 할 일이 끝남 |
+| E19 | 평균을 주기적으로 다시 불러오지 않는다(다른 사람의 별점은 새로 고침 때 반영) | 원문에 없음, 서버 호출 최소화 |
+| E20 | 담당 배정: builder-A = 저장 + 저장 테스트, builder-B = `rating.js` | 저장·테스트 한 명 원칙 |
+
+## V5-M. 확인 필요 목록 (v5)
+
+- [확인 필요] **요약 실패와 0명 구별 불가**(E8): 네트워크·Supabase 장애 때 실제 별점이 있어도 "아직 별점이 없어요"가 보일 수 있다. 지금은 반환 모양을 바꿀 수 없어 이대로 둔다. 실패 때 평균 자리를 비워 두길 원하면 `getSummary` 반환 모양 변경을 승인해야 한다(다음 회차).
+- [확인 필요] **Supabase `ratings`에 이미 들어 있는 값**: **팀장 확인(2026-12-09, 읽기 조회): 0건.** 따라서 Production 첫 화면은 두 제품 모두 "아직 별점이 없어요"에서 시작한다(검토로 남기는 별점 제외).
+- [확인 필요] **Preview 검토로 남는 별점**(E16): Preview와 Production이 같은 프로젝트를 쓴다. 검토 중 남긴 별점(최소 2~3명분)이 Production 집계에 남는다. 정리 여부는 사용자가 정한다.
+- [확인 필요] **방문자 ID 서버 전송 안내**: 이번부터 브라우저가 만든 방문자 ID가 서버에 저장된다(이름·연락처는 아님). v3 V3-M에서 "서버 저장 전에 판단"으로 남긴 안내 문구가 필요한지 사용자가 정한다. 이번 범위에서는 문구를 더하지 않는다.
+- [확인 필요] **한 사람이 여러 번 남기기**: 다른 브라우저·시크릿 창·저장소 삭제로 인원을 늘릴 수 있다(backend.md '알려진 한계', 로그인 없는 구조). 참고로 적는다.
+- [확인 필요] **적은 인원의 평균 공개**: 1명부터 평균을 보여 준다(원문 표시 예 기준). 최소 인원 기준을 둘지는 원문에 없다. v3 V3-M 첫 항목에서 이어지는 질문이다.
+
+**PRD 승인 때 사용자가 확인하면 좋은 것** (질문이 아니라 가정 확인)
+1. 요약을 못 불러오면 "아직 별점이 없어요"가 보일 수 있다(E8).
+2. v3 저장 테스트 일부를 v5 사례 6~8로 대체한다(D-3, E14).
+3. 검토 중 남긴 별점은 지울 수 없어 실제 집계에 남는다(E16).
+
+## 질문 목록 (v5)
+
+없음. 사용자 지시에 따라 질문하지 않고 V5-L의 가정으로 진행한다. PRD 승인 때 위 세 가지를 함께 확인해 주세요.

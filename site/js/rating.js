@@ -6,7 +6,6 @@
   var STAR_POINTS = '12 2.5 14.9 8.8 21.7 9.5 16.6 14.1 18.1 20.9 12 17.4 5.9 20.9 7.4 14.1 2.3 9.5 9.1 8.8';
   var TEXT_QUESTION = '이 제품, 얼마나 기대되나요?';
   var TEXT_MINE_TAIL = ' · 다시 누르면 바뀌어요';
-  var TEXT_AVG = '모두의 별점은 곧 공개돼요';
   var TEXT_ERROR = '지금은 별점을 저장할 수 없어요';
 
   function getStore() {
@@ -83,7 +82,7 @@
     mine.setAttribute('role', 'status');
     mine.setAttribute('aria-live', 'polite');
 
-    var avg = el('p', 'rating__avg', TEXT_AVG);
+    var avg = el('p', 'rating__avg');
 
     var notice = el('div', 'rating__notice');
     notice.setAttribute('role', 'status');
@@ -138,6 +137,26 @@
       }
     }
 
+    // 평균 자리: 서버 요약만 보여 준다. 첫 응답 전·규칙 없음·앞뒤 안 맞는 값은 비워 둔다.
+    function summaryText(sum) {
+      var rules = window.MyfitRatingRules;
+      if (!rules || typeof rules.formatAverage !== 'function' || typeof rules.EMPTY_TEXT !== 'string' || !sum) { return ''; }
+      var count = sum.participantCount;
+      if (typeof count !== 'number' || !isFinite(count) || count < 0 || Math.floor(count) !== count) { return ''; }
+      if (count === 0) { return rules.EMPTY_TEXT; }
+      var text = rules.formatAverage(sum.average);
+      return typeof text === 'string' ? '★ ' + text + ' · ' + count + '명이 기대해요' : '';
+    }
+
+    // 겹친 요청은 마지막 것만 반영한다.
+    var summarySeq = 0;
+    function loadSummary() {
+      var seq = ++summarySeq;
+      safeCall('getSummary', [id], { average: null, participantCount: 0 }).then(function (sum) {
+        if (seq === summarySeq) { avg.textContent = summaryText(sum); }
+      });
+    }
+
     mine.addEventListener('animationend', function () { mine.classList.remove('is-fade'); });
     buttons.forEach(function (btn) {
       btn.addEventListener('animationend', function () { btn.classList.remove('is-pop'); });
@@ -147,6 +166,7 @@
           if (res && res.ok === true) {
             error.hidden = true;
             showRating(isValid(res.rating) ? res.rating : value, true);
+            loadSummary();
           } else {
             error.hidden = false;
           }
@@ -158,6 +178,7 @@
     safeCall('getMyRating', [id], null).then(function (saved) {
       if (isValid(saved)) { showRating(saved, false); }
     });
+    loadSummary();
   }
 
   function init() {
