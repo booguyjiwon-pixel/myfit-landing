@@ -1,82 +1,71 @@
-/* tokens.css — 마이핏AI 체험단 랜딩페이지 디자인 토큰
-   화면(site/)에 실제로 쓰인 값만 담는다. 설명: docs/design-system.md
-   아직 index.html에 연결하지 않았다(화면 파일은 그대로).
-   기본 = 모바일, 960px 이상 = 데스크톱. */
+/* tokens.css — 마이핏AI 체험단 모집 랜딩페이지 디자인 토큰
+   근거: site/css/base.css · main-sections.css · sub-sections.css 에 실제로 쓰인 값 + docs/design-spec.md
+   작성: 2026-12-08
+
+   - 변수 이름은 모양(rose, brown)이 아니라 역할(brand, text, bg…)로 짓는다.
+   - 값은 화면 파일에 있는 값만 쓴다. 새로 만든 값은 없다.
+   - 아직 index.html에서 불러오지 않는다. base.css의 :root(기존 변수)가 그대로 화면을 그린다.
+     연결(기존 변수 → 이 파일의 변수 교체)은 다음 단계에서 한다. 기존 이름 대응표: docs/design-system.md 5장.
+   - 비슷하지만 값이 조금씩 다른 것은 합치지 않았다. docs/design-system.md 4장 '정리 필요' 참고.
+   - 모바일 값이 기본, 960px 이상은 맨 아래 미디어쿼리에서 바꾼다. */
 
 :root {
-  /* ---------- 색상: 브랜드 ---------- */
-  --color-brand: #C8968B;          /* 장식 전용: 글자·버튼 배경 금지 */
-  --color-brand-soft: #F0E0DA;
-  --color-action: #9A665B;
-  --color-action-hover: #84564C;
-  --color-accent-text: #84564C;
-  --color-focus: #84564C;
+  /* ===== 색: 브랜드 ===== */
+  --color-brand: #9A665B;          /* 기본 버튼·D-○ 배지 배경 (위 글자는 흰색)            기존 --rose-600 */
+  --color-brand-strong: #84564C;   /* 버튼 올림·누름 배경, 강조 글자, 아이콘 선, 포커스     기존 --rose-700 */
+  --color-brand-accent: #C8968B;   /* 장식 전용(테두리·선·강조선). 글자·버튼 배경으로 쓰지 않음  기존 --rose */
 
-  /* ---------- 색상: 배경 ---------- */
-  --color-bg: #F6F0E8;
-  --color-bg-surface: #FFFCF8;
-  --color-bg-inverse: #5A463F;
+  /* ===== 색: 배경 ===== */
+  --color-bg-page: #F6F0E8;        /* 페이지 기본 배경                                    기존 --cream */
+  --color-bg-surface: #FFFCF8;     /* 카드·카운트 상자·교차 섹션 배경                       기존 --surface */
+  --color-bg-tint: #F0E0DA;        /* 준비 중 안내, 설문 문항 칩, 3단계 아이콘 원            기존 --rose-100 */
+  --color-bg-inverse: var(--color-text);          /* 꼬리말 배경 (값 #5A463F) */
 
-  /* ---------- 색상: 글자 ---------- */
-  --color-text: #5A463F;
-  --color-text-muted: #6E5A52;
-  --color-text-on-action: #FFFFFF;
-  --color-text-inverse: #F6F0E8;
+  /* ===== 색: 글자 ===== */
+  --color-text: #5A463F;           /* 기본 글자                                          기존 --brown */
+  --color-text-muted: #6E5A52;     /* 보조 글자                                          기존 --brown-muted */
+  --color-text-on-brand: #FFFFFF;  /* 기본 버튼·D-○ 배지 위 글자                          기존 --white */
+  --color-text-inverse: var(--color-bg-page);     /* 꼬리말 글자 (값 #F6F0E8) */
 
-  /* ---------- 색상: 선 ---------- */
-  --color-line: #E6DCD4;
-  --color-line-accent: #C8968B;
+  /* ===== 색: 선 ===== */
+  --color-line: #E6DCD4;           /* 구분선(안내 항목 행, FAQ 경계)                       기존 --line */
 
-  /* ---------- 색상: 상태(마감·비활성) ---------- */
-  --color-disabled-bg: #E6DCD4;
-  --color-disabled-text: #6E5A52;
-  --color-closed-line: #E6DCD4;
+  /* ===== 색: 상태 =====
+     마감과 비활성은 지금 화면에서 같은 값이다. 합치지 않고 따로 이름을 둔다. */
+  --color-state-closed-bg: var(--color-line);            /* 마감 D-○ 배지 배경 (값 #E6DCD4) */
+  --color-state-closed-text: var(--color-text-muted);    /* 마감 배지 글자·마감 카운트 숫자 (값 #6E5A52) */
+  --color-state-closed-border: var(--color-line);        /* 마감 카운트 상자 테두리 (값 #E6DCD4) */
+  --color-state-disabled-bg: var(--color-line);           /* 비활성 버튼 배경 (값 #E6DCD4) */
+  --color-state-disabled-text: var(--color-text-muted);   /* 비활성 버튼 글자 (값 #6E5A52) */
 
-  /* ---------- 글꼴 ---------- */
+  /* ===== 포커스 ===== */
+  --color-focus: var(--color-brand-strong);   /* 키보드 포커스 테두리 (값 #84564C) */
+  --focus-ring: 3px solid var(--color-focus);
+  --focus-offset: 3px;
+
+  /* ===== 글꼴 ===== */
   --font-family-base: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont,
     "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
 
-  --font-weight-regular: 400;
-  --font-weight-medium: 500;
-  --font-weight-bold: 700;
+  --font-weight-regular: 400;      /* 본문, 꼬리말 */
+  --font-weight-medium: 500;       /* 보조 문구, 작은 글씨, 단위, 작은 카운트, 고민 문구 */
+  --font-weight-bold: 700;         /* 제목, 버튼, 배지, 카운트 숫자, 라벨 */
 
-  /* 제목 */
-  --font-size-hero-title: 36px;
-  --font-size-section-title: clamp(26px, 3.6vw, 36px);
-  --font-size-hero-subtitle: 19px;
-  --font-size-section-lead: clamp(19px, 2.4vw, 24px);
-  --font-size-item-title: 18px;
-  --font-size-quote-mark: 24px;
+  /* 글자 크기. clamp()는 작은 화면 값 → 큰 화면 값을 이어 준다(작은 화면 최솟값, 약 1000px에서 최댓값). */
+  --font-size-display: 36px;                         /* 첫 화면 제목 (960px 이상 56px, 아래 미디어쿼리) */
+  --font-size-h2: clamp(26px, 3.6vw, 36px);          /* 섹션 제목 */
+  --font-size-subtitle: clamp(19px, 2.4vw, 24px);    /* 섹션 제목 바로 아래 보조 문구 */
+  --font-size-h3: 18px;                              /* 제품명·단계 제목·FAQ 질문 (960px 이상 22px) */
+  --font-size-body: clamp(16px, 1.8vw, 18px);        /* 본문 기본 */
+  --font-size-small: clamp(14px, 1.5vw, 15px);       /* 준비 중 안내, 칩 */
+  --font-size-button: clamp(17px, 1.8vw, 18px);      /* 버튼 글자 */
+  --font-size-count-num: clamp(32px, 5.6vw, 56px);   /* 큰 카운트 숫자 */
+  --font-size-count-unit: clamp(13px, 1.5vw, 15px);  /* 큰 카운트 단위(일·시간·분·초) */
+  --font-size-badge: clamp(14px, 1.5vw, 15px);       /* D-○ 배지 */
+  --font-size-count-small: clamp(14px, 1.5vw, 15px); /* 작은 카운트 */
+  --font-size-footer: 14px;                          /* 꼬리말 */
 
-  /* 본문 */
-  --font-size-body: clamp(16px, 1.8vw, 18px);
-  --font-size-content: 16px;
-  --font-size-button: clamp(17px, 1.8vw, 18px);
-
-  /* 작은 글씨 */
-  --font-size-small: clamp(14px, 1.5vw, 15px);   /* 안내·칩 */
-  --font-size-label: 14px;                       /* 브랜드명·마감일·항목명·단계명 */
-  --font-size-badge: clamp(14px, 1.5vw, 15px);
-  --font-size-count-small: clamp(14px, 1.5vw, 15px);
-  --font-size-footer: 14px;
-  --font-size-icon-mark: 11px;                   /* 안내의 i 아이콘 */
-
-  /* 카운트다운 */
-  --font-size-count-num: clamp(32px, 5.6vw, 56px);
-  --font-size-count-unit: clamp(13px, 1.5vw, 15px);
-
-  /* 줄 간격 */
-  --line-height-single: 1;
-  --line-height-unit: 1.2;
-  --line-height-display: 1.25;
-  --line-height-title: 1.35;
-  --line-height-count-small: 1.4;
-  --line-height-item-title: 1.45;
-  --line-height-subtitle: 1.5;
-  --line-height-small: 1.6;
-  --line-height-body: 1.7;
-
-  /* ---------- 간격 (4px 단계) ---------- */
+  /* ===== 간격 (4px 단위 단계) ===== */
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
@@ -87,45 +76,39 @@
   --space-8: 64px;
   --space-9: 96px;
 
-  /* 간격 (역할) */
-  --space-section-y: 64px;
-  --space-page-x: 20px;
-  --space-heading-gap: 8px;
-  --space-card: 20px;
-  --space-apply-top: 32px;
-  --space-footer-y: 40px;
+  /* 간격: 역할 (960px 이상 값은 아래 미디어쿼리) */
+  --space-section-y: var(--space-8);     /* 섹션 위아래 64px → 96px */
+  --space-gutter: 20px;                  /* 좌우 바깥 여백 20px → 32px */
+  --space-head-gap: var(--space-2);      /* 섹션 제목 → 보조 문구 8px → 12px */
+  --space-head-to-body: var(--space-6);  /* 머리말 → 본문 32px → 48px */
 
   /* 폭 */
-  --width-content: 1120px;
-  --width-text: 720px;
-  --width-info-card: 880px;
+  --size-content-max: 1120px;            /* 콘텐츠 최대 폭 */
+  --size-text-max: 720px;                /* 글이 긴 블록(보조 문구, FAQ, 3단계 아래 문구) */
+  --size-info-max: 880px;                /* 체험단 안내 카드 */
 
-  /* ---------- 모서리 ---------- */
-  --radius-chip: 8px;
-  --radius-box: 12px;
-  --radius-card: 24px;
-  --radius-image: 24px;
-  --radius-pill: 999px;
-  --radius-circle: 50%;
+  /* ===== 모서리 ===== */
+  --radius-chip: 8px;                    /* 설문 문항 칩, 작은 카운트 묶음 */
+  --radius-box: 12px;                    /* 카운트 상자, 준비 중 안내 */
+  --radius-card: 24px;                   /* 제품 카드·고민 카드·체험단 안내 카드 */
+  --radius-media: 24px;                  /* 첫 화면 이미지·고민 이미지 (960px 이상 32px) */
+  --radius-pill: 999px;                  /* 버튼, D-○ 배지 */
+  --radius-round: 50%;                   /* 원형: 3단계 아이콘 원, 진행 순서 번호 원, 안내 i 아이콘 */
 
-  /* ---------- 그림자 ---------- */
-  --shadow-subtle: 0 2px 8px rgba(90, 70, 63, 0.08);
-  --shadow-card: 0 8px 24px rgba(90, 70, 63, 0.10);
-  --shadow-button: 0 4px 12px rgba(132, 86, 76, 0.25);
+  /* ===== 그림자 ===== */
+  --shadow-box: 0 2px 8px rgba(90, 70, 63, 0.08);      /* 카운트 상자, 고민 카드 */
+  --shadow-card: 0 8px 24px rgba(90, 70, 63, 0.10);    /* 제품 카드, 체험단 안내 카드 */
+  --shadow-button: 0 4px 12px rgba(132, 86, 76, 0.25); /* 기본 버튼 */
 }
 
 @media (min-width: 960px) {
   :root {
-    --font-size-hero-title: 56px;
-    --font-size-hero-subtitle: 24px;
-    --font-size-item-title: 22px;
-    --font-size-content: 18px;
-    --font-size-label: 15px;
-
-    --space-section-y: 96px;
-    --space-page-x: 32px;
-    --space-heading-gap: 12px;
-
-    --radius-image: 32px;
+    --font-size-display: 56px;
+    --font-size-h3: 22px;
+    --space-section-y: var(--space-9);
+    --space-gutter: 32px;
+    --space-head-gap: var(--space-3);
+    --space-head-to-body: var(--space-7);
+    --radius-media: 32px;
   }
 }

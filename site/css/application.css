@@ -1,0 +1,501 @@
+/* application.css — 체험단 신청 창(v4). design-spec V4-D1~V4-D8.
+   모든 선택자는 .application 으로 시작한다. 색·글꼴·간격·모서리·그림자는 tokens.css 변수만 쓴다.
+   직접 값은 V4-D8 예외 목록(52px·56px·테두리 1/2/3px·150ms/200ms·1px 이동·줄 간격·0.5·100%/0/auto·640px·z-index 1·숨김 1px·SVG 선 2·safe-area·탭 키워드)만. */
+
+/* ---------- 뒤 페이지 스크롤 막기(창이 열린 동안 <html>에) ---------- */
+.application-lock {
+  overflow: hidden;
+}
+
+/* ---------- 창: 640px 미만은 화면 전체 ---------- */
+.application {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: 100%;
+  height: 100%;
+  max-height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background-color: var(--color-bg-surface);
+  color: var(--color-text);
+  font-family: var(--font-family-base);
+  font-size: var(--font-size-body);
+  line-height: 1.6;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-padding-top: var(--space-9);
+  scroll-padding-bottom: var(--space-6);
+}
+
+.application::backdrop {
+  background-color: var(--color-bg-inverse);
+  opacity: 0.5;
+}
+
+/* ---------- 머리(위에 붙음) ---------- */
+.application__head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-gutter);
+  background-color: var(--color-bg-surface);
+  border-bottom: 1px solid var(--color-line);
+}
+
+.application__title {
+  margin: 0;
+  padding: 0;
+  font-size: var(--font-size-h3);
+  font-weight: var(--font-weight-bold);
+  line-height: 1.45;
+  color: var(--color-text);
+}
+
+.application__title:focus {
+  outline: none;
+}
+
+.application__close {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background-color: transparent;
+  color: var(--color-text);
+  font-family: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 150ms;
+}
+
+.application__close:active {
+  background-color: var(--color-bg-tint);
+}
+
+.application__close:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+.application__close-icon {
+  display: block;
+  width: var(--space-5);
+  height: var(--space-5);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+/* ---------- 본문 ---------- */
+.application__body {
+  padding: var(--space-5) var(--space-gutter);
+  padding-bottom: max(var(--space-6), env(safe-area-inset-bottom));
+}
+
+.application__form {
+  margin: 0;
+}
+
+/* ---------- 칸 공통 ---------- */
+.application__group {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.application__field,
+.application__group {
+  margin-top: var(--space-5);
+}
+
+.application__form > .application__field:first-child {
+  margin-top: 0;
+}
+
+.application__label {
+  display: block;
+  margin: 0;
+  padding: 0;
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-bold);
+  line-height: 1.5;
+  color: var(--color-text);
+}
+
+.application__hint {
+  margin: 0;
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-medium);
+  line-height: 1.6;
+  color: var(--color-text-muted);
+}
+
+/* ---------- 텍스트 입력 ---------- */
+.application__input {
+  display: block;
+  width: 100%;
+  min-height: 52px;
+  margin: var(--space-2) 0 0;
+  padding: var(--space-3) var(--space-4);
+  background-color: var(--color-bg-surface);
+  border: 2px solid var(--color-brand-strong);
+  border-radius: var(--radius-box);
+  color: var(--color-text);
+  font-family: inherit;
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-regular);
+  line-height: 1.5;
+  scroll-margin-block: var(--space-6);
+}
+
+.application__input:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+.application__input[aria-invalid="true"] {
+  border-width: 3px;
+}
+
+/* ---------- 큰 라디오 선택 버튼 ---------- */
+.application__choices {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+.application__choice {
+  position: relative;
+  display: block;
+}
+
+.application__choice-input {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  opacity: 0;
+}
+
+.application__choice-box {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 52px;
+  padding: var(--space-3) var(--space-4);
+  background-color: var(--color-bg-surface);
+  border: 2px solid var(--color-brand-accent);
+  border-radius: var(--radius-box);
+  color: var(--color-text);
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-medium);
+  line-height: 1.4;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 150ms, border-color 150ms;
+}
+
+.application__choice-box::before {
+  content: "";
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--space-5);
+  height: var(--space-5);
+  border: 2px solid var(--color-brand-strong);
+  border-radius: var(--radius-round);
+  background-color: var(--color-bg-surface);
+}
+
+.application__choice-input:checked + .application__choice-box {
+  background-color: var(--color-bg-tint);
+  border-color: var(--color-brand-strong);
+  font-weight: var(--font-weight-bold);
+}
+
+.application__choice-input:checked + .application__choice-box::before {
+  content: "✓";
+  background-color: var(--color-brand-strong);
+  color: var(--color-text-on-brand);
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-bold);
+}
+
+.application__choice:active .application__choice-box {
+  background-color: var(--color-bg-tint);
+  border-color: var(--color-brand-strong);
+  transform: translateY(1px);
+}
+
+.application__choice-input:focus-visible + .application__choice-box {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+.application__group.is-invalid .application__choice-box {
+  border-width: 3px;
+}
+
+/* ---------- 동의 줄 ---------- */
+.application__agree {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 52px;
+  padding: var(--space-3) var(--space-4);
+  background-color: var(--color-bg-surface);
+  border: 2px solid var(--color-brand-accent);
+  border-radius: var(--radius-box);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 150ms, border-color 150ms;
+}
+
+.application__agree-input {
+  flex: none;
+  width: var(--space-5);
+  height: var(--space-5);
+  margin: 0;
+  accent-color: var(--color-brand-strong);
+}
+
+.application__agree-input:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+.application__agree-text {
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-medium);
+  line-height: 1.4;
+  color: var(--color-text);
+}
+
+.application__agree.is-checked {
+  background-color: var(--color-bg-tint);
+  border-color: var(--color-brand-strong);
+}
+
+.application__agree.is-invalid {
+  border-width: 3px;
+}
+
+.application__privacy {
+  margin: var(--space-2) 0 0;
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-medium);
+  line-height: 1.6;
+  color: var(--color-text-muted);
+}
+
+/* ---------- 칸 아래 오류 · 칸 밖 안내 상자(같은 모양) ---------- */
+.application__error,
+.application__notice {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  margin: var(--space-2) 0 0;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-box);
+  background-color: var(--color-bg-tint);
+  color: var(--color-text);
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-medium);
+  line-height: 1.5;
+  animation: application-fade 200ms;
+}
+
+.application__error::before,
+.application__notice::before {
+  content: "i";
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--space-5);
+  height: var(--space-5);
+  border-radius: var(--radius-round);
+  background-color: var(--color-brand-strong);
+  color: var(--color-text-on-brand);
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-bold);
+}
+
+.application__status {
+  margin-top: var(--space-5);
+}
+
+.application__notice {
+  margin: 0;
+}
+
+/* ---------- 신청하기 · 결과 [닫기] ---------- */
+.application__submit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 52px;
+  margin: var(--space-3) 0 0;
+  padding: var(--space-2) var(--space-5);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-brand);
+  color: var(--color-text-on-brand);
+  box-shadow: var(--shadow-button);
+  font-family: inherit;
+  font-size: var(--font-size-button);
+  font-weight: var(--font-weight-bold);
+  line-height: 1.3;
+  text-align: center;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 150ms, box-shadow 150ms;
+}
+
+.application__submit:active {
+  background-color: var(--color-brand-strong);
+  box-shadow: none;
+  transform: translateY(1px);
+}
+
+.application__submit:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+.application__submit:disabled,
+.application__submit:disabled:hover,
+.application__submit:disabled:active {
+  background-color: var(--color-state-disabled-bg);
+  color: var(--color-state-disabled-text);
+  box-shadow: none;
+  transform: none;
+  cursor: not-allowed;
+}
+
+/* ---------- 결과 보기(완료 · 마감) ---------- */
+.application__result {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  text-align: center;
+  padding-block: var(--space-6);
+}
+
+.application__result-title {
+  margin: 0;
+  font-size: var(--font-size-h3);
+  font-weight: var(--font-weight-bold);
+  line-height: 1.45;
+  color: var(--color-text);
+}
+
+.application__result-title:focus {
+  outline: none;
+}
+
+.application__result-sub {
+  margin: var(--space-2) 0 0;
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-regular);
+  line-height: 1.6;
+  color: var(--color-text-muted);
+}
+
+.application__result-close {
+  margin-top: var(--space-6);
+}
+
+/* ---------- 마우스 올림(마우스가 있는 기기만) ---------- */
+@media (hover: hover) {
+  .application__close:hover {
+    background-color: var(--color-bg-tint);
+  }
+
+  .application__choice:hover .application__choice-box {
+    background-color: var(--color-bg-tint);
+  }
+
+  .application__agree:hover {
+    background-color: var(--color-bg-tint);
+  }
+
+  .application__submit:hover {
+    background-color: var(--color-brand-strong);
+  }
+
+  .application__submit:disabled:hover {
+    background-color: var(--color-state-disabled-bg);
+  }
+}
+
+/* ---------- 640px 이상: 가운데 카드 ---------- */
+@media (min-width: 640px) {
+  .application {
+    inset: 0;
+    width: calc(100% - var(--space-gutter) * 2);
+    max-width: var(--size-text-max);
+    height: fit-content;
+    max-height: calc(100% - var(--space-7) * 2);
+    margin: auto;
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
+  }
+
+  .application__head {
+    padding: var(--space-3) var(--space-3) var(--space-3) var(--space-6);
+  }
+
+  .application__body {
+    padding: var(--space-6);
+  }
+
+  .application__submit {
+    min-height: 56px;
+  }
+}
+
+@keyframes application-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* ---------- 움직임 줄이기 ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .application__error,
+  .application__notice {
+    animation: none;
+  }
+
+  .application__choice:active .application__choice-box,
+  .application__submit:active {
+    transform: none;
+  }
+}

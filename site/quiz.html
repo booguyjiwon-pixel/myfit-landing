@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>내 사이즈 찾기 · 마이핏AI</title>
+  <meta name="description" content="설문 5문항과 치수 2개로 내 사이즈를 찾아 보세요. 사진은 필요 없어요.">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/quiz.css">
+  <link rel="stylesheet" href="css/application.css">
+</head>
+<body>
+  <main class="quiz" data-quiz>
+
+    <!-- 시작 화면 -->
+    <section class="quiz-screen" data-screen="start">
+      <a class="quiz-back" href="index.html">← 체험단 페이지</a>
+      <p class="quiz-brand">마이핏AI</p>
+      <h1 class="quiz-title" data-title tabindex="-1">내 사이즈 찾기</h1>
+      <p class="quiz-lead">설문 5문항과 치수 2개면 돼요. 사진은 필요 없어요.</p>
+      <ul class="quiz-chips">
+        <li>설문 5문항</li>
+        <li>치수 2개</li>
+        <li>사진 필요 없음</li>
+      </ul>
+      <div class="quiz-actions">
+        <button type="button" class="quiz-btn quiz-btn--primary" data-start>시작하기</button>
+      </div>
+    </section>
+
+    <!-- 설문 한 문항 화면 (Q1~Q5 재사용) -->
+    <section class="quiz-screen" data-screen="question" data-step="1" hidden>
+      <a class="quiz-back" href="index.html">← 체험단 페이지</a>
+      <div class="quiz-progress">
+        <p class="quiz-progress__text" data-progress-text aria-hidden="true">1 / 6</p>
+        <p class="visually-hidden" data-progress-sr>6단계 중 1단계</p>
+        <div class="quiz-progress__bar" aria-hidden="true"><div class="quiz-progress__fill"></div></div>
+      </div>
+      <h1 class="quiz-title" id="question-title" data-title tabindex="-1">출산 후 얼마나 지났나요?</h1>
+      <div class="quiz-options" role="group" aria-labelledby="question-title" data-options></div>
+      <p class="quiz-notice" data-skip-notice role="status" aria-live="polite" hidden></p>
+      <div class="quiz-actions">
+        <button type="button" class="quiz-btn quiz-btn--primary" data-next>다음</button>
+        <button type="button" class="quiz-btn quiz-btn--secondary" data-prev>이전</button>
+      </div>
+    </section>
+
+    <!-- 치수 입력 화면 -->
+    <section class="quiz-screen" data-screen="measure" hidden>
+      <a class="quiz-back" href="index.html">← 체험단 페이지</a>
+      <div class="quiz-progress">
+        <p class="quiz-progress__text" data-progress-text aria-hidden="true">6 / 6</p>
+        <p class="visually-hidden" data-progress-sr>6단계 중 6단계</p>
+        <div class="quiz-progress__bar" aria-hidden="true"><div class="quiz-progress__fill"></div></div>
+      </div>
+      <h1 class="quiz-title" data-title tabindex="-1">허리·골반 치수를 입력해 주세요</h1>
+
+      <div class="quiz-field">
+        <label class="quiz-label" for="waist-input">허리 둘레 (cm)</label>
+        <p class="quiz-hint" id="waist-hint">50~120cm</p>
+        <div class="quiz-input-wrap">
+          <input class="quiz-input" id="waist-input" name="waist" data-field="waist" type="text" inputmode="decimal" autocomplete="off" aria-describedby="waist-hint">
+          <span class="quiz-unit" aria-hidden="true">cm</span>
+        </div>
+        <p class="quiz-notice" id="waist-error" data-error="waist" role="status" aria-live="polite" hidden></p>
+      </div>
+
+      <div class="quiz-field">
+        <label class="quiz-label" for="hip-input">골반 둘레 (cm)</label>
+        <p class="quiz-hint" id="hip-hint">70~130cm</p>
+        <div class="quiz-input-wrap">
+          <input class="quiz-input" id="hip-input" name="hip" data-field="hip" type="text" inputmode="decimal" autocomplete="off" aria-describedby="hip-hint">
+          <span class="quiz-unit" aria-hidden="true">cm</span>
+        </div>
+        <p class="quiz-notice" id="hip-error" data-error="hip" role="status" aria-live="polite" hidden></p>
+      </div>
+
+      <div class="quiz-actions">
+        <button type="button" class="quiz-btn quiz-btn--primary" data-submit>결과 보기</button>
+        <button type="button" class="quiz-btn quiz-btn--secondary" data-prev>이전</button>
+      </div>
+    </section>
+
+    <!-- 결과 화면 -->
+    <section class="quiz-screen" data-screen="result" hidden>
+      <a class="quiz-back" href="index.html">← 체험단 페이지</a>
+      <h1 class="quiz-title" data-title tabindex="-1">추천 결과</h1>
+
+      <div class="quiz-result">
+        <div class="quiz-result__row">
+          <p class="quiz-result__label">제품</p>
+          <p class="quiz-result__product" data-result="product"></p>
+        </div>
+        <div class="quiz-result__pair">
+          <div class="quiz-result__cell">
+            <p class="quiz-result__label">사이즈</p>
+            <p class="quiz-result__value" data-result="size"></p>
+          </div>
+          <div class="quiz-result__cell">
+            <p class="quiz-result__label">압박 강도</p>
+            <p class="quiz-result__value" data-result="pressure"></p>
+          </div>
+        </div>
+        <p class="quiz-result__reason" data-result="reason"></p>
+      </div>
+
+      <ul class="quiz-notices" data-result-notices hidden></ul>
+
+      <div class="quiz-actions apply">
+        <button type="button" class="quiz-btn quiz-btn--primary" data-apply-btn data-apply-source="quiz">체험단 신청하기</button>
+        <p class="quiz-notice" data-apply-notice role="status" hidden></p>
+        <button type="button" class="quiz-btn quiz-btn--secondary" data-restart>다시 하기</button>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="js/countdown.js" defer></script>
+  <script src="js/main.js" defer></script>
+  <script src="js/quiz-rules.js" defer></script>
+  <script src="js/quiz.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.104.1/dist/umd/supabase.js" defer></script>
+  <script src="js/supabase-config.js" defer></script>
+  <script src="js/application-rules.js" defer></script>
+  <script src="js/application-store.js" defer></script>
+  <script src="js/application.js" defer></script>
+</body>
+</html>

@@ -19,6 +19,11 @@
   Array.prototype.forEach.call(applyBtns, function (btn) {
     btn.addEventListener('click', function () {
       if (btn.disabled) return;
+      var form = window.MyfitApplicationForm;
+      if (form && typeof form.open === 'function') {
+        form.open(btn);
+        return;
+      }
       var notice = findNotice(btn);
       if (!notice) return;
       notice.hidden = false;

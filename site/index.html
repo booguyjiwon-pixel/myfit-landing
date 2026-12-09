@@ -6,9 +6,13 @@
   <title>마이핏AI 체험단 20명 모집</title>
   <meta name="description" content="설문 2분, 내 몸에 맞는 세미보정 한 벌. 마이핏AI 체험단 20명 모집, 2026년 12월 25일(금) 23:59 (한국 시간) 마감.">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/main-sections.css">
   <link rel="stylesheet" href="css/sub-sections.css">
+  <link rel="stylesheet" href="css/quiz-entry.css">
+  <link rel="stylesheet" href="css/rating.css">
+  <link rel="stylesheet" href="css/application.css">
 </head>
 <body>
   <main>
@@ -49,6 +53,7 @@
             <button type="button" class="btn btn--primary" data-apply-btn>체험단 신청하기</button>
             <p class="apply-notice" data-apply-notice role="status" hidden></p>
           </div>
+          <a class="quiz-entry-btn quiz-entry-btn--secondary" href="quiz.html">내 사이즈 찾기</a>
         </div>
 
         <div class="hero__media">
@@ -80,6 +85,7 @@
             <div class="product-card__body">
               <h3 class="product-card__title">하이웨스트 세미보정 팬티</h3>
               <p class="product-card__desc">데일리 착용, 약~중 압박</p>
+              <div class="rating" data-rating data-product-id="panty"></div>
             </div>
           </li>
           <li class="card product-card">
@@ -94,6 +100,7 @@
             <div class="product-card__body">
               <h3 class="product-card__title">산후 벨리밴드형 보정밴드</h3>
               <p class="product-card__desc">외출 시 집중 케어, 압박 조절 가능</p>
+              <div class="rating" data-rating data-product-id="bellyband"></div>
             </div>
           </li>
         </ul>
@@ -175,6 +182,9 @@
           </li>
         </ol>
         <p class="how__note">사진은 필요 없어요. 체험 제품도 이 방식으로 정해져요.</p>
+        <div class="quiz-entry">
+          <a class="quiz-entry-btn quiz-entry-btn--primary" href="quiz.html">내 사이즈 찾기</a>
+        </div>
       </div>
     </section>
 
@@ -281,6 +291,14 @@
 
   <script src="js/countdown.js" defer></script>
   <script src="js/main.js" defer></script>
+  <script src="js/rating-rules.js" defer></script>
+  <script src="js/rating-store.js" defer></script>
+  <script src="js/rating.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.104.1/dist/umd/supabase.js" defer></script>
+  <script src="js/supabase-config.js" defer></script>
+  <script src="js/application-rules.js" defer></script>
+  <script src="js/application-store.js" defer></script>
+  <script src="js/application.js" defer></script>
 
 </body>
 </html>

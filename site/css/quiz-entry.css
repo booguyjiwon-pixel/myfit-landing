@@ -1,0 +1,62 @@
+/* 랜딩 '내 사이즈 찾기' 버튼 2개 전용 (tokens.css 변수만 사용) */
+.quiz-entry {
+  display: flex;
+  justify-content: center;
+  margin-top: var(--space-5);
+}
+
+.quiz-entry-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  min-height: 52px;
+  padding: 0 var(--space-7);
+  border-radius: var(--radius-pill);
+  font-family: var(--font-family-base);
+  font-size: var(--font-size-button);
+  font-weight: var(--font-weight-bold);
+  line-height: 1;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.quiz-entry-btn:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+.quiz-entry-btn--primary {
+  background: var(--color-brand);
+  color: var(--color-text-on-brand);
+  box-shadow: var(--shadow-button);
+}
+
+.quiz-entry-btn--primary:hover,
+.quiz-entry-btn--primary:active {
+  background: var(--color-brand-strong);
+}
+
+.quiz-entry-btn--secondary {
+  margin-top: var(--space-3);
+  background: transparent;
+  color: var(--color-brand-strong);
+  border: 2px solid var(--color-brand-strong);
+  box-shadow: none;
+}
+
+.quiz-entry-btn--secondary:hover,
+.quiz-entry-btn--secondary:active {
+  background: var(--color-bg-tint);
+}
+
+@media (min-width: 640px) {
+  .quiz-entry-btn {
+    width: auto;
+    min-width: 240px;
+    min-height: 56px;
+  }
+}

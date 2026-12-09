@@ -1,0 +1,420 @@
+/* quiz.css — 내 사이즈 찾기 퀴즈 전용 (tokens.css 변수만 사용)
+   근거: docs/design-spec.md V2-2 ~ V2-6, V2-10 */
+
+*, *::before, *::after { box-sizing: border-box; min-width: 0; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--color-bg-page);
+  color: var(--color-text);
+  font-family: var(--font-family-base);
+  font-size: var(--font-size-body);
+  line-height: 1.6;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
+h1, p, ul { margin: 0; padding: 0; }
+ul { list-style: none; }
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+[hidden] { display: none !important; }
+
+/* ===== 틀 ===== */
+.quiz {
+  width: 100%;
+  max-width: var(--size-text-max);
+  margin: 0 auto;
+  padding: var(--space-4) var(--space-gutter) var(--space-6);
+}
+
+.quiz-screen {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100vh - var(--space-4) - var(--space-6));
+  animation: quiz-fade 200ms ease-out;
+}
+@supports (height: 100dvh) {
+  .quiz-screen { min-height: calc(100dvh - var(--space-4) - var(--space-6)); }
+}
+
+@keyframes quiz-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.quiz-back {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  min-height: 52px;
+  color: var(--color-brand-strong);
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-medium);
+  text-decoration: none;
+}
+.quiz-back:hover { text-decoration: underline; }
+.quiz-back:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+.quiz-title {
+  margin-top: var(--space-5);
+  font-size: var(--font-size-h2);
+  font-weight: var(--font-weight-bold);
+  line-height: 1.3;
+}
+.quiz-title:focus { outline: none; }
+
+.quiz-brand {
+  margin-top: var(--space-4);
+  color: var(--color-brand-strong);
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-bold);
+}
+.quiz-brand + .quiz-title { margin-top: var(--space-2); }
+
+.quiz-lead {
+  margin-top: var(--space-3);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-subtitle);
+}
+
+.quiz-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-5);
+}
+.quiz-chips li {
+  padding: var(--space-1) var(--space-3);
+  background: var(--color-bg-tint);
+  border-radius: var(--radius-chip);
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-medium);
+}
+
+/* ===== 버튼 ===== */
+.quiz-actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-top: auto;
+  padding-top: var(--space-6);
+}
+
+.quiz-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 52px;
+  padding: var(--space-2) var(--space-7);
+  border: 2px solid transparent;
+  border-radius: var(--radius-pill);
+  font-family: inherit;
+  font-size: var(--font-size-button);
+  font-weight: var(--font-weight-bold);
+  line-height: 1.3;
+  text-align: center;
+  cursor: pointer;
+  transition: background-color 150ms, color 150ms, border-color 150ms;
+}
+.quiz-btn--primary {
+  background: var(--color-brand);
+  border-color: var(--color-brand);
+  color: var(--color-text-on-brand);
+  box-shadow: var(--shadow-button);
+}
+.quiz-btn--secondary {
+  background: transparent;
+  border-color: var(--color-brand-strong);
+  color: var(--color-brand-strong);
+  box-shadow: none;
+}
+.quiz-btn--primary:hover {
+  background: var(--color-brand-strong);
+  border-color: var(--color-brand-strong);
+}
+.quiz-btn--secondary:hover { background: var(--color-bg-tint); }
+.quiz-btn--primary:active {
+  background: var(--color-brand-strong);
+  border-color: var(--color-brand-strong);
+  box-shadow: none;
+  transform: translateY(1px);
+}
+.quiz-btn--secondary:active {
+  background: var(--color-bg-tint);
+  transform: translateY(1px);
+}
+.quiz-btn:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+.quiz-btn:disabled,
+.quiz-btn:disabled:hover,
+.quiz-btn:disabled:active {
+  background: var(--color-state-disabled-bg);
+  border-color: var(--color-state-disabled-bg);
+  color: var(--color-state-disabled-text);
+  box-shadow: none;
+  transform: none;
+  cursor: not-allowed;
+}
+
+/* ===== 진행 ===== */
+.quiz-progress { margin-top: var(--space-2); }
+.quiz-progress__text {
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-bold);
+  font-variant-numeric: tabular-nums;
+}
+.quiz-progress__bar {
+  margin-top: var(--space-2);
+  height: var(--space-2);
+  background: var(--color-line);
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+}
+.quiz-progress__fill {
+  width: calc(var(--quiz-progress, 0) * 1%);
+  height: 100%;
+  background: var(--color-brand);
+  border-radius: var(--radius-pill);
+  transition: width 200ms;
+}
+.quiz-progress + .quiz-title { margin-top: var(--space-5); }
+
+/* ===== 보기 ===== */
+.quiz-options {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+}
+.quiz-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 56px;
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-bg-surface);
+  border: 2px solid var(--color-brand-accent);
+  border-radius: var(--radius-box);
+  color: var(--color-text);
+  font-family: inherit;
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-medium);
+  line-height: 1.4;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 150ms, border-color 150ms;
+}
+.quiz-option::after {
+  content: "✓";
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--space-5);
+  height: var(--space-5);
+  border-radius: var(--radius-round);
+  background: var(--color-brand-strong);
+  color: var(--color-text-on-brand);
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-bold);
+  visibility: hidden;
+}
+.quiz-option:active {
+  background: var(--color-bg-tint);
+  border-color: var(--color-brand-strong);
+  transform: translateY(1px);
+}
+.quiz-option.is-selected {
+  background: var(--color-bg-tint);
+  border-color: var(--color-brand-strong);
+  font-weight: var(--font-weight-bold);
+}
+.quiz-option.is-selected::after { visibility: visible; }
+.quiz-option:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+.quiz-option:disabled {
+  background: var(--color-state-disabled-bg);
+  border-color: var(--color-state-disabled-bg);
+  color: var(--color-state-disabled-text);
+  cursor: not-allowed;
+}
+@media (hover: hover) {
+  .quiz-option:hover { background: var(--color-bg-tint); }
+}
+
+/* ===== 안내 상자 ===== */
+.quiz-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-bg-tint);
+  border-radius: var(--radius-box);
+  color: var(--color-text);
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-medium);
+  line-height: 1.5;
+}
+.quiz-notice::before {
+  content: "i";
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--space-5);
+  height: var(--space-5);
+  border-radius: var(--radius-round);
+  background: var(--color-brand-strong);
+  color: var(--color-text-on-brand);
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-bold);
+  font-style: normal;
+}
+.quiz-field .quiz-notice { margin-top: var(--space-3); }
+.apply .quiz-notice { margin-top: 0; }
+
+/* ===== 치수 ===== */
+.quiz-field { margin-top: var(--space-5); }
+.quiz-label {
+  display: block;
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-bold);
+}
+.quiz-hint {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+}
+.quiz-input-wrap {
+  position: relative;
+  margin-top: var(--space-2);
+}
+.quiz-input {
+  display: block;
+  width: 100%;
+  min-height: 56px;
+  padding: var(--space-3) var(--space-7) var(--space-3) var(--space-4);
+  background: var(--color-bg-surface);
+  border: 2px solid var(--color-brand-strong);
+  border-radius: var(--radius-box);
+  color: var(--color-text);
+  font-family: inherit;
+  font-size: var(--font-size-body);
+  scroll-margin-block: var(--space-8);
+}
+.quiz-input:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+.quiz-input.is-invalid { border-width: 3px; }
+.quiz-unit {
+  position: absolute;
+  top: 50%;
+  right: var(--space-4);
+  transform: translateY(-50%);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-medium);
+  pointer-events: none;
+}
+
+/* ===== 결과 ===== */
+.quiz-result {
+  margin-top: var(--space-5);
+  padding: var(--space-5);
+  background: var(--color-bg-surface);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+.quiz-result__label {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+}
+.quiz-result__product {
+  font-size: var(--font-size-h2);
+  font-weight: var(--font-weight-bold);
+  line-height: 1.3;
+}
+.quiz-result__row { padding-bottom: var(--space-4); border-bottom: 1px solid var(--color-line); }
+.quiz-result__pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-4);
+  padding: var(--space-4) 0;
+  border-bottom: 1px solid var(--color-line);
+}
+.quiz-result__cell {
+  padding: var(--space-4);
+  background: var(--color-bg-tint);
+  border-radius: var(--radius-box);
+}
+.quiz-result__value {
+  color: var(--color-brand-strong);
+  font-size: var(--font-size-h2);
+  font-weight: var(--font-weight-bold);
+  line-height: 1.3;
+}
+.quiz-result__reason {
+  margin-top: var(--space-4);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-body);
+}
+.quiz-notices {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+.quiz-notices .quiz-notice { margin-top: 0; }
+
+/* ===== 데스크톱 / 넓은 화면 ===== */
+@media (min-width: 640px) {
+  .quiz-btn { min-height: 56px; }
+}
+
+@media (min-width: 960px) {
+  .quiz { padding-top: var(--space-7); }
+  .quiz-screen { min-height: 0; }
+  .quiz-actions {
+    flex-direction: row-reverse;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    margin-top: 0;
+    padding-top: var(--space-6);
+  }
+  .quiz-btn { width: auto; min-width: 240px; }
+  .quiz-actions .quiz-notice { flex-basis: 100%; order: 3; }
+  .quiz-result { padding: var(--space-6); }
+}
+
+/* ===== 움직임 줄이기 ===== */
+@media (prefers-reduced-motion: reduce) {
+  .quiz-screen { animation: none; }
+  .quiz-progress__fill { transition: none; }
+  .quiz-btn, .quiz-option { transition: background-color 150ms, color 150ms, border-color 150ms; }
+  .quiz-btn:active, .quiz-option:active { transform: none; }
+}
